@@ -160,20 +160,21 @@ sprints:
     end_date: "2026-02-26"
     capacity_points: 22
     committed_points: 22
-    completed_points: 14
+    completed_points: 22
     status: "complete"
     stories:
       - id: "STORY-020"
         title: "Implement DesignSystemParser"
         epic: "EPIC-006"
         points: 5
-        status: "not_started"
-        notes: "Design token parsing not implemented, mockup scanning works"
+        status: "done"
+        notes: "Parses colors, typography, spacing, border radius, icons from UI_CONVENTIONS.md"
       - id: "STORY-021"
         title: "Display Design Tokens Visually"
         epic: "EPIC-006"
         points: 3
-        status: "not_started"
+        status: "done"
+        notes: "Design Tokens tab with color swatches, typography samples, spacing visualization"
       - id: "STORY-022"
         title: "Implement MockupScanner Service"
         epic: "EPIC-007"
@@ -254,9 +255,9 @@ sprints:
 metrics:
   total_stories: 35
   total_points: 108
-  stories_complete: 24
+  stories_complete: 26
   stories_in_progress: 0
-  stories_not_started: 11
+  stories_not_started: 9
   velocity_history:
     - sprint: 1
       completed_points: 22
@@ -265,10 +266,10 @@ metrics:
     - sprint: 3
       completed_points: 10
     - sprint: 4
-      completed_points: 14
+      completed_points: 22
     - sprint: 5
       completed_points: 8
-  rolling_average_velocity: 15.2
+  rolling_average_velocity: 16.8
 
 team:
   size: 1
