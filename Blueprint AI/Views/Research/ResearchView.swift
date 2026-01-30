@@ -336,6 +336,8 @@ struct ResearchDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var content: String = ""
     @State private var isLoading = true
+    @State private var showRawMarkdown = false
+    @State private var parsedSections: [DocumentSection] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -363,6 +365,15 @@ struct ResearchDetailView: View {
                 Spacer()
 
                 HStack(spacing: Theme.spacingMD) {
+                    // View mode toggle
+                    Picker("View", selection: $showRawMarkdown) {
+                        Image(systemName: "doc.richtext").tag(false)
+                        Image(systemName: "doc.text").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 80)
+                    .help(showRawMarkdown ? "Raw Markdown" : "Formatted View")
+
                     Button {
                         NSWorkspace.shared.open(file.url)
                     } label: {
@@ -391,33 +402,175 @@ struct ResearchDetailView: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            } else if showRawMarkdown {
+                // Raw markdown view
                 ScrollView {
                     Text(content)
-                        .font(.system(size: 13, design: .monospaced))
+                        .font(.system(size: 12, design: .monospaced))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(Theme.spacingLG)
                         .textSelection(.enabled)
                 }
+            } else {
+                // Formatted view
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Theme.spacingLG) {
+                        ForEach(parsedSections) { section in
+                            documentSectionView(section)
+                        }
+                    }
+                    .padding(Theme.spacingLG)
+                }
             }
         }
-        .frame(width: 700, height: 500)
+        .frame(width: 800, height: 600)
         .background(Theme.contentBackground)
         .onAppear {
             loadContent()
         }
     }
 
+    @ViewBuilder
+    private func documentSectionView(_ section: DocumentSection) -> some View {
+        VStack(alignment: .leading, spacing: Theme.spacingSM) {
+            // Section header
+            if !section.title.isEmpty {
+                Text(section.title)
+                    .font(.system(size: section.level == 1 ? 20 : (section.level == 2 ? 16 : 14), weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+            }
+
+            // Section content
+            if !section.content.isEmpty {
+                Text(section.content)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textPrimary)
+                    .textSelection(.enabled)
+            }
+
+            // Code blocks
+            ForEach(section.codeBlocks.indices, id: \.self) { index in
+                Text(section.codeBlocks[index])
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(Theme.textPrimary)
+                    .padding(Theme.spacingMD)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.borderLight)
+                    .cornerRadius(Theme.radiusSM)
+                    .textSelection(.enabled)
+            }
+
+            // List items
+            ForEach(section.listItems.indices, id: \.self) { index in
+                HStack(alignment: .top, spacing: Theme.spacingSM) {
+                    Text("•")
+                        .foregroundStyle(Theme.primary)
+                    Text(section.listItems[index])
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textPrimary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func loadContent() {
         DispatchQueue.global(qos: .userInitiated).async {
             let text = file.readContent() ?? "Failed to load file content."
+            let sections = parseMarkdownDocument(text)
             DispatchQueue.main.async {
                 content = text
+                parsedSections = sections
                 isLoading = false
             }
         }
     }
+
+    private func parseMarkdownDocument(_ text: String) -> [DocumentSection] {
+        var sections: [DocumentSection] = []
+        var currentSection = DocumentSection(title: "", content: "", level: 0)
+        var contentLines: [String] = []
+        var codeBlocks: [String] = []
+        var listItems: [String] = []
+        var inCodeBlock = false
+        var codeBlockLines: [String] = []
+
+        let lines = text.components(separatedBy: .newlines)
+
+        for line in lines {
+            // Handle code blocks
+            if line.hasPrefix("```") {
+                if inCodeBlock {
+                    codeBlocks.append(codeBlockLines.joined(separator: "\n"))
+                    codeBlockLines = []
+                    inCodeBlock = false
+                } else {
+                    inCodeBlock = true
+                }
+                continue
+            }
+
+            if inCodeBlock {
+                codeBlockLines.append(line)
+                continue
+            }
+
+            // Handle headers
+            if line.hasPrefix("# ") {
+                // Save current section
+                saveCurrentSection()
+                currentSection = DocumentSection(title: String(line.dropFirst(2)), content: "", level: 1)
+                contentLines = []
+                codeBlocks = []
+                listItems = []
+            } else if line.hasPrefix("## ") {
+                saveCurrentSection()
+                currentSection = DocumentSection(title: String(line.dropFirst(3)), content: "", level: 2)
+                contentLines = []
+                codeBlocks = []
+                listItems = []
+            } else if line.hasPrefix("### ") {
+                saveCurrentSection()
+                currentSection = DocumentSection(title: String(line.dropFirst(4)), content: "", level: 3)
+                contentLines = []
+                codeBlocks = []
+                listItems = []
+            } else if line.hasPrefix("- ") || line.hasPrefix("* ") {
+                // List item
+                listItems.append(String(line.dropFirst(2)))
+            } else if !line.hasPrefix("---") {
+                // Regular content
+                contentLines.append(line)
+            }
+        }
+
+        // Save last section
+        saveCurrentSection()
+
+        func saveCurrentSection() {
+            var section = currentSection
+            section.content = contentLines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            section.codeBlocks = codeBlocks
+            section.listItems = listItems
+            if !section.title.isEmpty || !section.content.isEmpty || !section.codeBlocks.isEmpty || !section.listItems.isEmpty {
+                sections.append(section)
+            }
+        }
+
+        return sections
+    }
+}
+
+// MARK: - Document Section
+
+struct DocumentSection: Identifiable {
+    let id = UUID()
+    var title: String
+    var content: String
+    var level: Int
+    var codeBlocks: [String] = []
+    var listItems: [String] = []
 }
 
 #Preview {

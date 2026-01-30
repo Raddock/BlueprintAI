@@ -10,6 +10,8 @@ import SwiftUI
 struct DashboardView: View {
     @Environment(ManifestStore.self) private var store
     @Binding var selectedNav: NavItem
+    @State private var selectedDocument: URL?
+    @State private var showDocumentPreview = false
 
     var body: some View {
         Group {
@@ -98,6 +100,11 @@ struct DashboardView: View {
                 // Stats Grid
                 statsGrid
 
+                // Sprint Metrics (if sprint data exists)
+                if store.sprintStatus != nil {
+                    sprintMetrics
+                }
+
                 // What's Next
                 whatsNext
             }
@@ -168,13 +175,33 @@ struct DashboardView: View {
 
     private var phaseTracker: some View {
         VStack(alignment: .leading, spacing: Theme.spacingMD) {
-            Text("PROJECT PHASES")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Theme.textSecondary)
+            HStack {
+                Text("BMAD WORKFLOW STATUS")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary)
 
-            HStack(spacing: Theme.spacingSM) {
-                ForEach(ProjectPhase.allCases, id: \.self) { phase in
-                    phaseItem(phase)
+                Spacer()
+
+                if let workflowStatus = store.workflowStatus {
+                    Text("\(Int(workflowStatus.completionPercentage))% Complete")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+
+            // Group workflows by phase
+            if let workflowStatus = store.workflowStatus {
+                VStack(spacing: Theme.spacingMD) {
+                    ForEach(1...4, id: \.self) { phaseNum in
+                        workflowPhaseRow(phaseNum: phaseNum, workflows: workflowStatus.phases(inPhase: phaseNum))
+                    }
+                }
+            } else {
+                // Fallback to simplified view
+                HStack(spacing: Theme.spacingSM) {
+                    ForEach(ProjectPhase.allCases, id: \.self) { phase in
+                        simplifiedPhaseItem(phase)
+                    }
                 }
             }
         }
@@ -182,14 +209,90 @@ struct DashboardView: View {
         .background(Theme.surface)
         .cornerRadius(Theme.radiusMD)
         .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
+        .sheet(isPresented: $showDocumentPreview) {
+            if let url = selectedDocument {
+                DocumentPreviewSheet(url: url)
+            }
+        }
     }
 
-    private func phaseItem(_ phase: ProjectPhase) -> some View {
+    private func workflowPhaseRow(phaseNum: Int, workflows: [WorkflowPhase]) -> some View {
+        let phaseName = ["", "Analysis", "Planning", "Solutioning", "Implementation"][phaseNum]
+        let allComplete = workflows.filter { !$0.isOptional && !$0.isSkipped }.allSatisfy { $0.isComplete }
+        let anyComplete = workflows.contains { $0.isComplete }
+
+        return VStack(alignment: .leading, spacing: Theme.spacingXS) {
+            // Phase header
+            HStack(spacing: Theme.spacingSM) {
+                Circle()
+                    .fill(allComplete ? Theme.success : (anyComplete ? Theme.primary : Theme.borderLight))
+                    .frame(width: 8, height: 8)
+
+                Text("Phase \(phaseNum): \(phaseName)")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.textPrimary)
+
+                Spacer()
+            }
+
+            // Workflow items
+            HStack(spacing: Theme.spacingSM) {
+                ForEach(workflows) { workflow in
+                    workflowItem(workflow)
+                }
+            }
+        }
+    }
+
+    private func workflowItem(_ workflow: WorkflowPhase) -> some View {
+        let isClickable = workflow.isComplete && workflow.outputPath != nil
+
+        return Button {
+            if isClickable, let path = workflow.outputPath, let projectURL = store.projectURL {
+                let docURL = projectURL.appendingPathComponent(path)
+                selectedDocument = docURL
+                showDocumentPreview = true
+            }
+        } label: {
+            VStack(spacing: 4) {
+                // Status indicator
+                HStack(spacing: 4) {
+                    Image(systemName: workflow.isComplete ? "checkmark.circle.fill" :
+                            (workflow.isSkipped ? "minus.circle.fill" :
+                             (workflow.isOptional ? "circle.dashed" : "circle")))
+                        .font(.system(size: 10))
+                        .foregroundStyle(workflow.isComplete ? Theme.success :
+                                        (workflow.isSkipped ? Theme.textSecondary :
+                                         (workflow.isOptional ? Theme.textSecondary : Theme.primary)))
+
+                    Text(workflow.displayName)
+                        .font(.system(size: 10))
+                        .foregroundStyle(workflow.isComplete ? Theme.textPrimary : Theme.textSecondary)
+                        .lineLimit(1)
+                }
+
+                // Click hint for completed items
+                if isClickable {
+                    Text("Click to view")
+                        .font(.system(size: 8))
+                        .foregroundStyle(Theme.primary.opacity(0.7))
+                }
+            }
+            .padding(.horizontal, Theme.spacingSM)
+            .padding(.vertical, Theme.spacingXS)
+            .background(workflow.isComplete ? Theme.primary.opacity(0.1) : Color.clear)
+            .cornerRadius(Theme.radiusSM)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isClickable)
+        .help(workflow.isComplete ? "Click to view \(workflow.displayName)" : workflow.description)
+    }
+
+    private func simplifiedPhaseItem(_ phase: ProjectPhase) -> some View {
         let isCurrentPhase = store.project.phase == phase
         let isComplete = phase.index < store.project.phase.index
 
         return VStack(spacing: Theme.spacingSM) {
-            // Phase bar
             RoundedRectangle(cornerRadius: 3)
                 .fill(isComplete ? Theme.success : (isCurrentPhase ? Theme.primary : Theme.borderLight))
                 .frame(height: 6)
@@ -254,6 +357,195 @@ struct DashboardView: View {
             Text(label)
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Theme.spacingLG)
+        .background(Theme.surface)
+        .cornerRadius(Theme.radiusMD)
+        .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
+    }
+
+    // MARK: - Sprint Metrics
+
+    private var sprintMetrics: some View {
+        VStack(alignment: .leading, spacing: Theme.spacingMD) {
+            Text("SPRINT METRICS")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.textSecondary)
+
+            HStack(spacing: Theme.spacingLG) {
+                // Current Sprint Card
+                if let sprint = store.sprintStatus?.activeSprint {
+                    currentSprintCard(sprint)
+                }
+
+                // Velocity Chart
+                velocityChart
+
+                // Team Stats
+                if let team = store.sprintStatus?.team {
+                    teamStatsCard(team)
+                }
+            }
+        }
+    }
+
+    private func currentSprintCard(_ sprint: Sprint) -> some View {
+        VStack(alignment: .leading, spacing: Theme.spacingSM) {
+            HStack {
+                Image(systemName: "flag.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.primary)
+                Text("Sprint \(sprint.sprintNumber)")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+            }
+
+            if let name = sprint.name {
+                Text(name)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(Theme.textPrimary)
+            }
+
+            if let goal = sprint.goal {
+                Text(goal)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(2)
+            }
+
+            Divider()
+
+            // Sprint progress
+            HStack(spacing: Theme.spacingMD) {
+                VStack(alignment: .leading) {
+                    Text("\(sprint.completedPoints ?? 0)")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Theme.success)
+                    Text("Completed")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                VStack(alignment: .leading) {
+                    Text("\(sprint.committedPoints ?? 0)")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("Committed")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                VStack(alignment: .leading) {
+                    Text("\(sprint.capacityPoints ?? 0)")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(Theme.textSecondary)
+                    Text("Capacity")
+                        .font(.system(size: 10))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Theme.spacingLG)
+        .background(Theme.surface)
+        .cornerRadius(Theme.radiusMD)
+        .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
+    }
+
+    private var velocityChart: some View {
+        let velocityData = store.sprintStatus?.metrics?.velocityHistory ?? []
+        let maxVelocity = velocityData.map { $0.completedPoints }.max() ?? 22
+        let avgVelocity = store.sprintStatus?.metrics?.rollingAverageVelocity ?? 0
+
+        return VStack(alignment: .leading, spacing: Theme.spacingSM) {
+            HStack {
+                Image(systemName: "chart.bar.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.primary)
+                Text("Velocity")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                Spacer()
+                Text("Avg: \(String(format: "%.1f", avgVelocity)) pts")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+
+            // Bar chart
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(velocityData, id: \.sprint) { entry in
+                    VStack(spacing: 2) {
+                        Text("\(entry.completedPoints)")
+                            .font(.system(size: 9))
+                            .foregroundStyle(Theme.textSecondary)
+
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(Theme.primary)
+                            .frame(width: 24, height: max(4, CGFloat(entry.completedPoints) / CGFloat(maxVelocity) * 60))
+
+                        Text("S\(entry.sprint)")
+                            .font(.system(size: 9))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+            }
+            .frame(height: 100, alignment: .bottom)
+
+            // Average line indicator
+            HStack(spacing: 4) {
+                Rectangle()
+                    .fill(Theme.warning)
+                    .frame(width: 16, height: 2)
+                Text("Rolling Avg")
+                    .font(.system(size: 9))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Theme.spacingLG)
+        .background(Theme.surface)
+        .cornerRadius(Theme.radiusMD)
+        .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
+    }
+
+    private func teamStatsCard(_ team: TeamInfo) -> some View {
+        VStack(alignment: .leading, spacing: Theme.spacingSM) {
+            HStack {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.primary)
+                Text("Team")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+            }
+
+            VStack(alignment: .leading, spacing: Theme.spacingMD) {
+                HStack {
+                    Text("\(team.size)")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text(team.size == 1 ? "Developer" : "Developers")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+
+                HStack {
+                    Text("\(team.sprintLengthWeeks)")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text(team.sprintLengthWeeks == 1 ? "Week Sprint" : "Week Sprints")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+
+                HStack {
+                    Text("\(team.capacityPerSprint)")
+                        .font(.system(size: 24, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text("Points/Sprint")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Theme.spacingLG)

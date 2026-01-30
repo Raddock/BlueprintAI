@@ -23,6 +23,7 @@ struct Story: Codable, Identifiable, Hashable, Transferable {
     var title: String
     var status: StoryStatus
     var featureLink: String?
+    var epic: String?
     var points: Int
     var description: String
     var sourceFile: String?
@@ -56,7 +57,7 @@ struct Story: Codable, Identifiable, Hashable, Transferable {
     var filesToCreate: [String]?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, status, points, description, sprint, dependencies, reasoning
+        case id, title, status, epic, points, description, sprint, dependencies, reasoning
         case featureLink = "feature_link"
         case sourceFile = "source_file"
         case prdReference = "prd_reference"
@@ -69,12 +70,13 @@ struct Story: Codable, Identifiable, Hashable, Transferable {
     }
 
     /// Creates a new story with default values
-    static func new(title: String, featureLink: String? = nil, points: Int = 3) -> Story {
+    static func new(title: String, featureLink: String? = nil, epic: String? = nil, points: Int = 3) -> Story {
         Story(
             id: generateID(),
             title: title,
             status: .notStarted,
             featureLink: featureLink,
+            epic: epic,
             points: points,
             description: "",
             sourceFile: nil,

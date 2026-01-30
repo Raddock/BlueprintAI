@@ -47,13 +47,17 @@ struct SprintStatus: Codable {
     /// Computed metrics from all sprints
     var computedMetrics: SprintMetrics {
         let allStories = self.allStories
+        // Compute velocity history from sprints if not provided
+        let velocityHistory = metrics?.velocityHistory ?? sprints.map { sprint in
+            VelocityEntry(sprint: sprint.sprintNumber, completedPoints: sprint.completedPoints ?? 0)
+        }
         return SprintMetrics(
             totalStories: allStories.count,
             totalPoints: allStories.reduce(0) { $0 + ($1.points ?? 0) },
             storiesComplete: allStories.filter { $0.status == .done }.count,
             storiesInProgress: allStories.filter { $0.status == .inProgress }.count,
             storiesNotStarted: allStories.filter { $0.status == .notStarted }.count,
-            velocityHistory: metrics?.velocityHistory,
+            velocityHistory: velocityHistory,
             rollingAverageVelocity: metrics?.rollingAverageVelocity
         )
     }
@@ -196,7 +200,7 @@ struct SprintMetrics: Codable {
     var storiesComplete: Int
     var storiesInProgress: Int
     var storiesNotStarted: Int
-    var velocityHistory: [Int]?
+    var velocityHistory: [VelocityEntry]?
     var rollingAverageVelocity: Double?
 
     enum CodingKeys: String, CodingKey {
@@ -213,6 +217,22 @@ struct SprintMetrics: Codable {
     var completionPercentage: Double {
         guard totalStories > 0 else { return 0 }
         return Double(storiesComplete) / Double(totalStories) * 100
+    }
+
+    /// Points completed per sprint as array
+    var velocityPoints: [Int] {
+        velocityHistory?.map { $0.completedPoints } ?? []
+    }
+}
+
+/// Velocity history entry
+struct VelocityEntry: Codable {
+    var sprint: Int
+    var completedPoints: Int
+
+    enum CodingKeys: String, CodingKey {
+        case sprint
+        case completedPoints = "completed_points"
     }
 }
 

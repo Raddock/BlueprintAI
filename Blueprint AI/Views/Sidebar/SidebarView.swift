@@ -12,6 +12,7 @@ enum NavItem: String, CaseIterable, Identifiable {
     case dashboard
     case research
     case features
+    case architecture
     case designSystem
     case stories
 
@@ -22,6 +23,7 @@ enum NavItem: String, CaseIterable, Identifiable {
         case .dashboard: return "Dashboard"
         case .research: return "Research"
         case .features: return "Features"
+        case .architecture: return "Architecture"
         case .designSystem: return "Design System"
         case .stories: return "Stories"
         }
@@ -32,6 +34,7 @@ enum NavItem: String, CaseIterable, Identifiable {
         case .dashboard: return "square.grid.2x2"
         case .research: return "doc.text.magnifyingglass"
         case .features: return "diamond"
+        case .architecture: return "cpu"
         case .designSystem: return "paintpalette"
         case .stories: return "list.bullet.rectangle"
         }
@@ -41,6 +44,8 @@ enum NavItem: String, CaseIterable, Identifiable {
         switch self {
         case .dashboard, .research, .features:
             return .planning
+        case .architecture:
+            return .architecture
         case .designSystem:
             return .designSystem
         case .stories:
@@ -52,6 +57,7 @@ enum NavItem: String, CaseIterable, Identifiable {
 /// Sidebar navigation sections
 enum NavSection: String, CaseIterable {
     case planning = "PLANNING"
+    case architecture = "ARCHITECTURE"
     case designSystem = "DESIGN SYSTEM"
     case implementation = "IMPLEMENTATION"
 

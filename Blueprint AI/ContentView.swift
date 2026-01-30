@@ -86,6 +86,8 @@ struct ContentView: View {
             ResearchView()
         case .features:
             FeaturesView()
+        case .architecture:
+            ArchitectureView()
         case .designSystem:
             DesignSystemView()
         case .stories:

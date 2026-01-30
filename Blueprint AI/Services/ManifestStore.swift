@@ -150,6 +150,7 @@ final class ManifestStore {
                     title: ref.title,
                     status: ref.status,
                     featureLink: nil,
+                    epic: ref.epic,
                     points: ref.points ?? 1,
                     description: "",
                     sourceFile: nil,

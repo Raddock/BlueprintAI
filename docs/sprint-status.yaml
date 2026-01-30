@@ -5,7 +5,7 @@
 version: "1.0"
 project_name: "Blueprint AI"
 project_level: 2
-current_sprint: 5
+current_sprint: 6
 sprint_plan_path: "docs/sprint-plan-blueprint-ai-2026-01-29.md"
 
 sprints:
@@ -258,10 +258,57 @@ sprints:
         status: "done"
         notes: "FileWatcher monitors project folder, auto-refreshes dashboard when files change"
 
+  - sprint_number: 6
+    name: "BMAD Enhancement Sprint"
+    goal: "Surface additional BMAD data and improve read-only viewer capabilities"
+    start_date: "2026-03-06"
+    end_date: "2026-03-12"
+    capacity_points: 22
+    committed_points: 21
+    completed_points: 21
+    status: "complete"
+    stories:
+      - id: "STORY-037"
+        title: "Clickable Phase Tracker"
+        epic: "EPIC-003"
+        points: 3
+        status: "done"
+        notes: "Enhanced phase tracker shows all BMAD workflows grouped by phase, click completed to preview document"
+      - id: "STORY-038"
+        title: "Sprint Metrics Dashboard Widget"
+        epic: "EPIC-003"
+        points: 3
+        status: "done"
+        notes: "Added sprint metrics section with current sprint card, velocity bar chart, and team stats"
+      - id: "STORY-039"
+        title: "Epic Filter in Stories View"
+        epic: "EPIC-005"
+        points: 3
+        status: "done"
+        notes: "Added epic dropdown filter with progress bar showing completion percentage"
+      - id: "STORY-040"
+        title: "Architecture View Panel"
+        epic: "EPIC-010"
+        points: 5
+        status: "done"
+        notes: "Added Architecture panel in sidebar, parses and displays architecture document sections"
+      - id: "STORY-041"
+        title: "In-App Document Preview"
+        epic: "EPIC-009"
+        points: 5
+        status: "done"
+        notes: "Enhanced ResearchDetailView with formatted markdown rendering, toggle between raw/formatted view"
+      - id: "STORY-042"
+        title: "Story Detail Panel"
+        epic: "EPIC-005"
+        points: 2
+        status: "done"
+        notes: "Enhanced StoryDetailSheet with epic info, sprint plan parsing for user story, acceptance criteria, technical notes"
+
 metrics:
-  total_stories: 36
-  total_points: 111
-  stories_complete: 27
+  total_stories: 42
+  total_points: 132
+  stories_complete: 33
   stories_in_progress: 0
   stories_not_started: 9
   velocity_history:
@@ -275,7 +322,9 @@ metrics:
       completed_points: 22
     - sprint: 5
       completed_points: 11
-  rolling_average_velocity: 17.4
+    - sprint: 6
+      completed_points: 21
+  rolling_average_velocity: 18.0
 
 team:
   size: 1

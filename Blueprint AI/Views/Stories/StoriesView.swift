@@ -10,6 +10,27 @@ import SwiftUI
 struct StoriesView: View {
     @Environment(ManifestStore.self) private var store
     @State private var selectedStory: Story? = nil
+    @State private var selectedEpic: String? = nil
+
+    /// All unique epics from stories
+    private var availableEpics: [String] {
+        let epics = Set(store.stories.compactMap { $0.epic })
+        return Array(epics).sorted()
+    }
+
+    /// Stories filtered by selected epic
+    private var filteredStories: [Story] {
+        guard let epic = selectedEpic else { return store.stories }
+        return store.stories.filter { $0.epic == epic }
+    }
+
+    /// Epic completion stats
+    private func epicStats(for epic: String) -> (done: Int, total: Int, points: Int) {
+        let epicStories = store.stories.filter { $0.epic == epic }
+        let done = epicStories.filter { $0.status == .done }.count
+        let points = epicStories.reduce(0) { $0 + $1.points }
+        return (done, epicStories.count, points)
+    }
 
     var body: some View {
         Group {
@@ -118,31 +139,103 @@ struct StoriesView: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: Theme.spacingXS) {
-                Text("Stories")
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+        VStack(spacing: Theme.spacingMD) {
+            HStack {
+                VStack(alignment: .leading, spacing: Theme.spacingXS) {
+                    Text("Stories")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
 
-                Text("Story progress from sprint-status.yaml")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.textSecondary)
+                    Text("Story progress from sprint-status.yaml")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+
+                Spacer()
+
+                // Epic filter
+                HStack(spacing: Theme.spacingSM) {
+                    Text("Filter:")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textSecondary)
+
+                    Picker("Epic", selection: $selectedEpic) {
+                        Text("All Epics").tag(nil as String?)
+                        Divider()
+                        ForEach(availableEpics, id: \.self) { epic in
+                            Text(epic).tag(epic as String?)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .frame(width: 180)
+                }
+
+                Divider()
+                    .frame(height: 20)
+
+                // Story count summary
+                HStack(spacing: Theme.spacingMD) {
+                    Text("\(filteredStories.count) stories")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textSecondary)
+
+                    Text("•")
+                        .foregroundStyle(Theme.textSecondary.opacity(0.5))
+
+                    let totalPoints = filteredStories.reduce(0) { $0 + $1.points }
+                    let completedPoints = filteredStories.filter { $0.status == .done }.reduce(0) { $0 + $1.points }
+                    Text("\(completedPoints)/\(totalPoints) pts")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Theme.primary)
+                }
             }
 
-            Spacer()
+            // Epic progress bar (when filtered)
+            if let epic = selectedEpic {
+                let stats = epicStats(for: epic)
+                let progress = stats.total > 0 ? Double(stats.done) / Double(stats.total) : 0
 
-            // Story count summary
-            HStack(spacing: Theme.spacingMD) {
-                Text("\(store.stories.count) stories")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
+                HStack(spacing: Theme.spacingMD) {
+                    Text(epic)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.textPrimary)
 
-                Text("•")
-                    .foregroundStyle(Theme.textSecondary.opacity(0.5))
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Theme.borderLight)
+                                .frame(height: 6)
 
-                Text("\(store.completedStoryPoints)/\(store.totalStoryPoints) pts")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Theme.primary)
+                            RoundedRectangle(cornerRadius: 3)
+                                .fill(Theme.success)
+                                .frame(width: geometry.size.width * progress, height: 6)
+                        }
+                    }
+                    .frame(height: 6)
+
+                    Text("\(Int(progress * 100))%")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+
+                    Text("(\(stats.done)/\(stats.total) stories • \(stats.points) pts)")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textSecondary)
+
+                    Spacer()
+
+                    Button {
+                        selectedEpic = nil
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Clear filter")
+                }
+                .padding(Theme.spacingSM)
+                .background(Theme.primary.opacity(0.1))
+                .cornerRadius(Theme.radiusSM)
             }
         }
     }
@@ -201,7 +294,7 @@ struct StoriesView: View {
     }
 
     private func storiesForStatus(_ status: StoryStatus) -> [Story] {
-        store.stories.filter { $0.status == status }
+        filteredStories.filter { $0.status == status }
     }
 }
 
