@@ -212,8 +212,8 @@ sprints:
     start_date: "2026-02-27"
     end_date: "2026-03-05"
     capacity_points: 22
-    committed_points: 20
-    completed_points: 8
+    committed_points: 23
+    completed_points: 11
     status: "complete"
     stories:
       - id: "STORY-029"
@@ -251,11 +251,17 @@ sprints:
         points: 5
         status: "done"
         notes: "Removed unused NewProjectView, cleaned up code, verified build"
+      - id: "STORY-036"
+        title: "Implement Auto-Refresh"
+        epic: "Infrastructure"
+        points: 3
+        status: "done"
+        notes: "FileWatcher monitors project folder, auto-refreshes dashboard when files change"
 
 metrics:
-  total_stories: 35
-  total_points: 108
-  stories_complete: 26
+  total_stories: 36
+  total_points: 111
+  stories_complete: 27
   stories_in_progress: 0
   stories_not_started: 9
   velocity_history:
@@ -268,8 +274,8 @@ metrics:
     - sprint: 4
       completed_points: 22
     - sprint: 5
-      completed_points: 8
-  rolling_average_velocity: 16.8
+      completed_points: 11
+  rolling_average_velocity: 17.4
 
 team:
   size: 1

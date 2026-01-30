@@ -57,6 +57,12 @@ final class ManifestStore {
     /// Loading error if any
     private(set) var lastError: Error?
 
+    /// Timestamp of last data refresh
+    private(set) var lastRefreshed: Date?
+
+    /// Whether a refresh is in progress
+    private(set) var isRefreshing: Bool = false
+
     // MARK: - Computed Properties (Workflow Phase)
 
     /// Current workflow phase number (1-4)
@@ -165,6 +171,7 @@ final class ManifestStore {
         self.sources = .default
 
         self.lastError = nil
+        self.lastRefreshed = Date()
 
         // Log project status
         print("[ManifestStore] Loaded project: \(projectData.config.projectName)")
@@ -196,6 +203,30 @@ final class ManifestStore {
         }
 
         return []
+    }
+
+    // MARK: - Refresh
+
+    /// Refreshes project data from disk
+    /// Call this when files may have changed externally
+    func refresh() {
+        guard let url = projectURL else {
+            print("[ManifestStore] No project to refresh")
+            return
+        }
+
+        isRefreshing = true
+        print("[ManifestStore] Refreshing project data...")
+
+        do {
+            try load(from: url)
+            print("[ManifestStore] Refresh complete")
+        } catch {
+            print("[ManifestStore] Refresh failed: \(error)")
+            lastError = error
+        }
+
+        isRefreshing = false
     }
 
     // MARK: - Project Management

@@ -110,25 +110,48 @@ struct DashboardView: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: Theme.spacingXS) {
-                Text("Dashboard")
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
+                HStack(spacing: Theme.spacingSM) {
+                    Text("Dashboard")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
 
-                Text("\(store.project.name) — \(store.project.description.isEmpty ? store.project.type.displayName : store.project.description)")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.textSecondary)
+                    // Refresh indicator
+                    if store.isRefreshing {
+                        ProgressView()
+                            .scaleEffect(0.6)
+                            .help("Refreshing project data...")
+                    }
+                }
+
+                HStack(spacing: Theme.spacingMD) {
+                    Text("\(store.project.name) — \(store.project.description.isEmpty ? store.project.type.displayName : store.project.description)")
+                        .font(.system(size: 14))
+                        .foregroundStyle(Theme.textSecondary)
+
+                    // Last refreshed timestamp
+                    if let lastRefreshed = store.lastRefreshed {
+                        Text("•")
+                            .foregroundStyle(Theme.textSecondary.opacity(0.5))
+                        Text("Updated \(lastRefreshed.formatted(.relative(presentation: .named)))")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.textSecondary.opacity(0.7))
+                    }
+                }
             }
 
             Spacer()
 
             HStack(spacing: Theme.spacingMD) {
+                // Manual refresh button
                 Button {
-                    // TODO: View Roadmap
+                    store.refresh()
                 } label: {
-                    Label("View Roadmap", systemImage: "map")
+                    Label("Refresh", systemImage: "arrow.clockwise")
                         .font(.system(size: 13))
                 }
                 .buttonStyle(.bordered)
+                .disabled(store.isRefreshing)
+                .help("Refresh project data from disk")
 
                 Button {
                     selectedNav = .features

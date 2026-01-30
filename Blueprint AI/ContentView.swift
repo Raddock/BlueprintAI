@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var store = ManifestStore()
     @State private var selectedNav: NavItem = .dashboard
     @State private var showOnboarding: Bool = false
+    @State private var fileWatcher = FileWatcher()
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("recentProjects") private var recentProjectsData: Data = Data()
     @AppStorage("lastOpenedProjectPath") private var lastOpenedProjectPath: String = ""
@@ -27,6 +28,10 @@ struct ContentView: View {
         }
         .environment(store)
         .task {
+            // Set up file watcher callback
+            fileWatcher.onFilesChanged = { [store] in
+                store.refresh()
+            }
             // Try to restore the last opened project on launch
             await restoreLastProject()
         }
@@ -107,6 +112,10 @@ struct ContentView: View {
                 do {
                     try store.load(from: url)
                     lastOpenedProjectPath = url.path
+
+                    // Start watching for file changes
+                    fileWatcher.startWatching(url: url)
+
                     print("[Blueprint AI] Opened project: \(store.project.name)")
 
                     // Check for BMAD documents
@@ -153,6 +162,9 @@ struct ContentView: View {
             // Save security-scoped bookmark for persistent access across launches
             SecurityScopedBookmark.save(url: url)
             lastOpenedProjectPath = url.path
+
+            // Start watching for file changes
+            fileWatcher.startWatching(url: url)
 
             print("[Blueprint AI] Opened project: \(store.project.name)")
 

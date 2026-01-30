@@ -190,6 +190,6 @@ These features were part of the original design but removed when the app became 
 
 ## Future Considerations
 
-- **Auto-Refresh** — Watch for file changes and update views automatically
+- ~~**Auto-Refresh** — Watch for file changes and update views automatically~~ ✓ Implemented
 - **Quick Launch Claude Code** — Open terminal with Claude Code in project folder
 - **Workflow Guidance** — Suggest specific BMAD commands based on project state
