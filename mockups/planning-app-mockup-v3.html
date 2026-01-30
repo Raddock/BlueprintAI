@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blueprint AI — Planning for Claude Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #fafafa;
+      --sidebar-bg: #2c2c2e;
+      --sidebar-hover: #3a3a3c;
+      --sidebar-active: #0a84ff;
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #aeaeb2;
+      --text-inverse: #ffffff;
+      --border-color: #d2d2d7;
+      --border-light: #e5e5ea;
+      --accent: #0a84ff;
+      --accent-light: #e8f4ff;
+      --success: #34c759;
+      --success-light: #e8f9ed;
+      --warning: #ff9500;
+      --warning-light: #fff5e6;
+      --purple: #af52de;
+      --purple-light: #f5e6fb;
+      --chat-bg: #1c1c1e;
+      --chat-surface: #2c2c2e;
+      --chat-border: #3a3a3c;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 220px;
+      background: var(--sidebar-bg);
+      color: var(--text-inverse);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .app-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, #0a84ff, #5e5ce6);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .project-selector {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .project-selector:hover {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .project-name {
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .project-type {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 14px 10px;
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      margin-bottom: 20px;
+    }
+
+    .nav-section-title {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-tertiary);
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: var(--text-inverse);
+    }
+
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: var(--text-inverse);
+    }
+
+    .nav-icon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.2);
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+
+    .nav-item.active .nav-badge {
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main-layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ===== CONTENT PANEL ===== */
+    .content-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .content-header {
+      padding: 16px 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0077e6;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-primary);
+    }
+
+    .content-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px;
+    }
+
+    /* ===== VIEW CONTAINERS ===== */
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* ===== DASHBOARD VIEW ===== */
+    .phase-tracker {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      margin-bottom: 20px;
+    }
+
+    .phase-tracker-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .phases {
+      display: flex;
+      gap: 8px;
+    }
+
+    .phase {
+      flex: 1;
+      text-align: center;
+    }
+
+    .phase-indicator {
+      height: 5px;
+      background: var(--border-light);
+      border-radius: 3px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .phase-indicator-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .phase.complete .phase-indicator-fill {
+      width: 100%;
+      background: var(--success);
+    }
+
+    .phase.current .phase-indicator-fill {
+      width: 60%;
+      background: var(--accent);
+    }
+
+    .phase.upcoming .phase-indicator-fill {
+      width: 0%;
+    }
+
+    .phase-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .phase.current .phase-label {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .phase.complete .phase-label {
+      color: var(--success);
+    }
+
+    .phase-status {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      margin-top: 3px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -1px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .stat-card.accent .stat-value { color: var(--accent); }
+    .stat-card.success .stat-value { color: var(--success); }
+    .stat-card.warning .stat-value { color: var(--warning); }
+    .stat-card.purple .stat-value { color: var(--purple); }
+
+    .quick-actions {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .action-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .action-card {
+      padding: 14px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .action-card:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .action-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .action-title {
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .action-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* ===== FEATURES VIEW ===== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .feature-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .feature-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .feature-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .feature-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 12px;
+    }
+
+    .feature-status.design {
+      background: var(--purple-light);
+      color: var(--purple);
+    }
+
+    .feature-status.ready {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .feature-status.draft {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .feature-body {
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+    }
+
+    .feature-mockup {
+      width: 100px;
+      height: 70px;
+      background: linear-gradient(135deg, #e8e8ed, #d8d8dd);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .feature-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .feature-story {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .feature-criteria {
+      margin-top: 10px;
+    }
+
+    .criteria-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .criteria-check {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1.5px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .criteria-check.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .feature-footer {
+      padding: 10px 16px;
+      background: var(--bg-tertiary);
+      display: flex;
+      gap: 14px;
+    }
+
+    .feature-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* ===== RESEARCH VIEW ===== */
+    .research-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 20px;
+    }
+
+    .research-sidebar {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      height: fit-content;
+    }
+
+    .tag-filter {
+      margin-bottom: 18px;
+    }
+
+    .tag-filter:last-child {
+      margin-bottom: 0;
+    }
+
+    .tag-filter-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tag-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 12px;
+    }
+
+    .tag-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .tag-item.active {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .tag-count {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      background: var(--bg-tertiary);
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .tag-item.active .tag-count {
+      background: var(--accent);
+      color: white;
+    }
+
+    .research-main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .research-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .research-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .research-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .research-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .research-date {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .research-excerpt {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .research-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .research-tag {
+      font-size: 10px;
+      padding: 3px 9px;
+      background: var(--bg-tertiary);
+      border-radius: 12px;
+      color: var(--text-secondary);
+    }
+
+    .research-tag.feature {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    /* ===== DESIGN SYSTEM VIEW ===== */
+    .design-system-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .design-section {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .design-section.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .design-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px;
+      font-size: 9px;
+      font-weight: 500;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .typography-sample {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .typography-sample:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .type-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+
+    .type-display { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+    .type-title { font-size: 18px; font-weight: 600; }
+    .type-body { font-size: 14px; color: var(--text-secondary); }
+    .type-caption { font-size: 12px; color: var(--text-tertiary); }
+
+    .component-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .component-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sample-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+    }
+
+    .sample-btn.primary { background: var(--accent); color: white; }
+    .sample-btn.secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .sample-btn.ghost { background: transparent; color: var(--accent); }
+
+    .sample-input {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      font-size: 12px;
+      width: 180px;
+    }
+
+    .sample-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    /* Layout Files Section */
+    .layout-files-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .layout-file-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-sm);
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .layout-file-item:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .layout-file-icon {
+      font-size: 18px;
+    }
+
+    .layout-file-info {
+      flex: 1;
+    }
+
+    .layout-file-name {
+      font-weight: 500;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .layout-file-desc {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .layout-file-status {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .layout-file-status.linked {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .layout-file-status.unlinked {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .layout-file-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .layout-action-btn {
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .layout-action-btn:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* ===== STORIES VIEW (KANBAN) ===== */
+    .kanban-board {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 16px;
+    }
+
+    .kanban-column {
+      min-width: 260px;
+      max-width: 260px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .kanban-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .kanban-title {
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kanban-count {
+      background: var(--bg-secondary);
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kanban-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .story-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      cursor: grab;
+      transition: all 0.15s;
+    }
+
+    .story-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .story-id {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 6px;
+    }
+
+    .story-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .story-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .story-feature {
+      font-size: 10px;
+      padding: 2px 7px;
+      background: var(--purple-light);
+      color: var(--purple);
+      border-radius: 10px;
+    }
+
+    .story-points {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    /* ===== EXPORT VIEW ===== */
+    .export-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+    }
+
+    .export-files {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius-md);
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .file-item:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .file-item.selected {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .file-icon {
+      font-size: 18px;
+    }
+
+    .file-info {
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 500;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .file-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .file-status {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .file-status.ready {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .file-status.draft {
+      background: var(--warning-light);
+      color: var(--warning);
+    }
+
+    .export-preview {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-header {
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .preview-content {
+      flex: 1;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      overflow-y: auto;
+      max-height: 400px;
+    }
+
+    .preview-content .comment { color: #6a9955; }
+    .preview-content .heading { color: #569cd6; font-weight: 600; }
+    .preview-content .list { color: #ce9178; }
+
+    .export-actions {
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ===== CHAT PANEL ===== */
+    .chat-panel {
+      width: 420px;
+      background: var(--chat-bg);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--chat-border);
+      transition: width 0.2s ease, opacity 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .chat-panel.collapsed {
+      width: 48px;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--chat-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-inverse);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .agent-badge {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #5e5ce6, #af52de);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .chat-toggle {
+      background: var(--chat-surface);
+      border: none;
+      color: var(--text-tertiary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .chat-toggle:hover {
+      background: var(--sidebar-hover);
+      color: var(--text-inverse);
+    }
+
+    .chat-panel.collapsed .chat-title span,
+    .chat-panel.collapsed .chat-toggle span {
+      display: none;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .chat-panel.collapsed .chat-messages {
+      display: none;
+    }
+
+    .agent-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--chat-surface);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+    }
+
+    .agent-indicator-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .agent-indicator-icon.analyst { background: #2d5a27; }
+    .agent-indicator-icon.pm { background: #5c4d1f; }
+    .agent-indicator-icon.architect { background: #1f4a5c; }
+    .agent-indicator-icon.scrum { background: #4a1f5c; }
+
+    .agent-indicator-info {
+      flex: 1;
+    }
+
+    .agent-indicator-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-inverse);
+    }
+
+    .agent-indicator-role {
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+
+    .agent-selector {
+      background: var(--chat-border);
+      border: none;
+      color: var(--text-tertiary);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 10px;
+      transition: all 0.15s;
+    }
+
+    .agent-selector:hover {
+      background: var(--sidebar-hover);
+      color: var(--text-inverse);
+    }
+
+    .agent-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 6px;
+      background: var(--chat-surface);
+      border: 1px solid var(--chat-border);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      width: 200px;
+      display: none;
+      z-index: 100;
+    }
+
+    .agent-menu.show {
+      display: block;
+    }
+
+    .agent-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .agent-menu-item:hover {
+      background: var(--chat-border);
+    }
+
+    .message {
+      display: flex;
+      gap: 10px;
+    }
+
+    .message.user {
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .message.assistant .message-avatar {
+      background: var(--chat-surface);
+    }
+
+    .message.user .message-avatar {
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+
+    .message-content {
+      max-width: 85%;
+    }
+
+    .message-bubble {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.assistant .message-bubble {
+      background: var(--chat-surface);
+      color: var(--text-inverse);
+    }
+
+    .message.user .message-bubble {
+      background: var(--accent);
+      color: white;
+    }
+
+    .message-meta {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      margin-top: 5px;
+      padding: 0 4px;
+    }
+
+    .message.user .message-meta {
+      text-align: right;
+    }
+
+    .message-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 7px 12px;
+      background: rgba(10, 132, 255, 0.2);
+      color: var(--accent);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .message-action:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 10px 14px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-tertiary);
+      border-radius: 50%;
+      animation: typing 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typing {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    .chat-input-area {
+      padding: 14px 16px;
+      border-top: 1px solid var(--chat-border);
+    }
+
+    .chat-panel.collapsed .chat-input-area {
+      display: none;
+    }
+
+    .chat-input-wrapper {
+      display: flex;
+      gap: 10px;
+      background: var(--chat-surface);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-inverse);
+      font-size: 13px;
+      resize: none;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .chat-send {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.15s;
+    }
+
+    .chat-send:hover {
+      background: #0077e6;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quick-prompt {
+      font-size: 10px;
+      padding: 5px 10px;
+      background: var(--chat-surface);
+      color: var(--text-tertiary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quick-prompt:hover {
+      background: var(--chat-border);
+      color: var(--text-inverse);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="app-logo">
+          <div class="logo-icon">◈</div>
+          <span>Blueprint AI</span>
+        </div>
+        <div class="project-selector">
+          <div class="project-name">Laminar</div>
+          <div class="project-type">Mac App · Design Phase</div>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Planning</div>
+          <div class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">◫</span>
+            <span>Dashboard</span>
+          </div>
+          <div class="nav-item" data-view="research">
+            <span class="nav-icon">◎</span>
+            <span>Research</span>
+            <span class="nav-badge">12</span>
+          </div>
+          <div class="nav-item" data-view="features">
+            <span class="nav-icon">◆</span>
+            <span>Features</span>
+            <span class="nav-badge">8</span>
+          </div>
+          <div class="nav-item" data-view="design-system">
+            <span class="nav-icon">◐</span>
+            <span>Design System</span>
+          </div>
+        </div>
+        
+        <div class="nav-section">
+          <div class="nav-section-title">Implementation</div>
+          <div class="nav-item" data-view="stories">
+            <span class="nav-icon">☰</span>
+            <span>Stories</span>
+            <span class="nav-badge">24</span>
+          </div>
+          <div class="nav-item" data-view="export">
+            <span class="nav-icon">↗</span>
+            <span>Export</span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <div class="main-layout">
+      
+      <!-- ===== CONTENT PANEL ===== -->
+      <div class="content-panel">
+        
+        <!-- Dashboard View -->
+        <div class="view active" id="dashboard">
+          <header class="content-header">
+            <div>
+              <h1 class="page-title">Dashboard</h1>
+              <p class="page-subtitle">Laminar — Planetary capture for macOS</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary">View Roadmap</button>
+              <button class="btn btn-primary">+ New Feature</button>
+            </div>
+          </header>
+          
+          <div class="content-body">
+            <div class="phase-tracker">
+              <div class="phase-tracker-title">Project Phases</div>
+              <div class="phases">
+                <div class="phase complete">
+                  <div class="phase-indicator"><div class="phase-indicator-fill"></div></div>
+                  <div class="phase-label">Discovery</div>
+                  <div class="phase-status">Complete</div>
+                </div>
+                <div class="phase complete">
+                  <div class="phase-indicator"><div class="phase-indicator-fill"></div></div>
+                  <div class="phase-label">Requirements</div>
+                  <div class="phase-status">Complete</div>
+                </div>
+                <div class="phase current">
+                  <div class="phase-indicator"><div class="phase-indicator-fill"></div></div>
+                  <div class="phase-label">Design</div>
+                  <div class="phase-status">In Progress</div>
+                </div>
+                <div class="phase upcoming">
+                  <div class="phase-indicator"><div class="phase-indicator-fill"></div></div>
+                  <div class="phase-label">Architecture</div>
+                  <div class="phase-status">Upcoming</div>
+                </div>
+                <div class="phase upcoming">
+                  <div class="phase-indicator"><div class="phase-indicator-fill"></div></div>
+                  <div class="phase-label">Stories</div>
+                  <div class="phase-status">Upcoming</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="stats-grid">
+              <div class="stat-card accent">
+                <div class="stat-value">8</div>
+                <div class="stat-label">Features Defined</div>
+              </div>
+              <div class="stat-card success">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Mockups Complete</div>
+              </div>
+              <div class="stat-card warning">
+                <div class="stat-value">3</div>
+                <div class="stat-label">Needs Review</div>
+              </div>
+              <div class="stat-card purple">
+                <div class="stat-value">24</div>
+                <div class="stat-label">Stories Ready</div>
+              </div>
+            </div>
+            
+            <div class="quick-actions">
+              <div class="section-title">What's Next</div>
+              <div class="action-cards">
+                <div class="action-card" onclick="switchView('features')">
+                  <div class="action-icon">🎨</div>
+                  <div class="action-title">Complete Mockups</div>
+                  <div class="action-desc">3 features need mockups before architecture</div>
+                </div>
+                <div class="action-card" onclick="switchView('research')">
+                  <div class="action-icon">📎</div>
+                  <div class="action-title">Review Research</div>
+                  <div class="action-desc">Link research notes to ROI Selection feature</div>
+                </div>
+                <div class="action-card" onclick="switchView('design-system')">
+                  <div class="action-icon">◐</div>
+                  <div class="action-title">Finalize Components</div>
+                  <div class="action-desc">Define button and input styles for Claude Code</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Features View -->
+        <div class="view" id="features">
+          <header class="content-header">
+            <div>
+              <h1 class="page-title">Features</h1>
+              <p class="page-subtitle">Define what Laminar needs to do</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary">Filter</button>
+              <button class="btn btn-primary">+ Add Feature</button>
+            </div>
+          </header>
+          
+          <div class="content-body">
+            <div class="features-grid">
+              
+              <div class="feature-card">
+                <div class="feature-header">
+                  <div class="feature-title">Live Camera Preview</div>
+                  <div class="feature-status ready"><span class="status-dot"></span> Ready</div>
+                </div>
+                <div class="feature-body">
+                  <div class="feature-mockup">🖼</div>
+                  <div class="feature-content">
+                    <div class="feature-story">"As a user, I want to see my camera feed in real-time so I can frame my planetary target accurately."</div>
+                    <div class="feature-criteria">
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Displays feed at 30fps minimum</div>
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Shows histogram overlay</div>
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Supports zoom controls</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="feature-footer">
+                  <span class="feature-meta">📎 3 research</span>
+                  <span class="feature-meta">🎨 2 mockups</span>
+                  <span class="feature-meta">📋 4 stories</span>
+                </div>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-header">
+                  <div class="feature-title">Dynamic ROI Selection</div>
+                  <div class="feature-status design"><span class="status-dot"></span> Design</div>
+                </div>
+                <div class="feature-body">
+                  <div class="feature-mockup">🖼</div>
+                  <div class="feature-content">
+                    <div class="feature-story">"As a user, I want to select a region of interest so I can capture only the planet."</div>
+                    <div class="feature-criteria">
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Drag to select ROI</div>
+                      <div class="criteria-item"><span class="criteria-check">✓</span> Auto-center on brightest object</div>
+                      <div class="criteria-item"><span class="criteria-check">✓</span> Preset sizes (256, 512, 1024)</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="feature-footer">
+                  <span class="feature-meta">📎 1 research</span>
+                  <span class="feature-meta">🎨 1 mockup</span>
+                  <span class="feature-meta">📋 3 stories</span>
+                </div>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-header">
+                  <div class="feature-title">SER Video Recording</div>
+                  <div class="feature-status ready"><span class="status-dot"></span> Ready</div>
+                </div>
+                <div class="feature-body">
+                  <div class="feature-mockup">🖼</div>
+                  <div class="feature-content">
+                    <div class="feature-story">"As a user, I want to record video in SER format so I can stack frames in third-party software."</div>
+                    <div class="feature-criteria">
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Records to SER format</div>
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Shows frame counter</div>
+                      <div class="criteria-item"><span class="criteria-check done">✓</span> Auto-generates filename</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="feature-footer">
+                  <span class="feature-meta">📎 5 research</span>
+                  <span class="feature-meta">🎨 3 mockups</span>
+                  <span class="feature-meta">📋 6 stories</span>
+                </div>
+              </div>
+              
+              <div class="feature-card">
+                <div class="feature-header">
+                  <div class="feature-title">Frame Quality Scoring</div>
+                  <div class="feature-status draft"><span class="status-dot"></span> Draft</div>
+                </div>
+                <div class="feature-body">
+                  <div class="feature-mockup" style="background: linear-gradient(135deg, #fff5e6, #ffe0b3);">?</div>
+                  <div class="feature-content">
+                    <div class="feature-story">"As a user, I want to see a real-time quality score so I can start recording when seeing is good."</div>
+                    <div class="feature-criteria">
+                      <div class="criteria-item"><span class="criteria-check">✓</span> Calculate sharpness using Laplacian</div>
+                      <div class="criteria-item"><span class="criteria-check">✓</span> Display score 0-100</div>
+                      <div class="criteria-item"><span class="criteria-check">✓</span> Show 30-second trend</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="feature-footer">
+                  <span class="feature-meta">📎 2 research</span>
+                  <span class="feature-meta" style="color: var(--warning);">🎨 Needs mockup</span>
+                  <span class="feature-meta">📋 0 stories</span>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
+        <!-- Research View -->
+        <div class="view" id="research">
+          <header class="content-header">
+            <div>
+              <h1 class="page-title">Research</h1>
+              <p class="page-subtitle">Notes, links, and inspiration for your features</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary">Import from File</button>
+              <button class="btn btn-primary">+ Add Note</button>
+            </div>
+          </header>
+          
+          <div class="content-body">
+            <div class="research-layout">
+              <div class="research-sidebar">
+                <div class="tag-filter">
+                  <div class="tag-filter-title">Filter by Tag</div>
+                  <div class="tag-list">
+                    <div class="tag-item active">
+                      <span>All Notes</span>
+                      <span class="tag-count">12</span>
+                    </div>
+                    <div class="tag-item">
+                      <span>Competitive</span>
+                      <span class="tag-count">3</span>
+                    </div>
+                    <div class="tag-item">
+                      <span>Technical</span>
+                      <span class="tag-count">5</span>
+                    </div>
+                    <div class="tag-item">
+                      <span>UI Reference</span>
+                      <span class="tag-count">4</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="tag-filter">
+                  <div class="tag-filter-title">Linked Features</div>
+                  <div class="tag-list">
+                    <div class="tag-item">
+                      <span>Live Camera Preview</span>
+                      <span class="tag-count">3</span>
+                    </div>
+                    <div class="tag-item">
+                      <span>SER Recording</span>
+                      <span class="tag-count">5</span>
+                    </div>
+                    <div class="tag-item">
+                      <span>ROI Selection</span>
+                      <span class="tag-count">1</span>
+                    </div>
+                    <div class="tag-item">
+                      <span>Unlinked</span>
+                      <span class="tag-count">3</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="research-main">
+                <div class="research-card">
+                  <div class="research-card-header">
+                    <div class="research-title">SER File Format Specification</div>
+                    <div class="research-date">Jan 15, 2026</div>
+                  </div>
+                  <div class="research-excerpt">The SER format stores uncompressed video frames with timestamps. Header is 178 bytes containing image dimensions, color depth, frame count, and observer/telescope metadata. Each frame follows sequentially with optional per-frame timestamps at the end of file.</div>
+                  <div class="research-tags">
+                    <span class="research-tag">Technical</span>
+                    <span class="research-tag feature">→ SER Recording</span>
+                  </div>
+                </div>
+                
+                <div class="research-card">
+                  <div class="research-card-header">
+                    <div class="research-title">FireCapture UI Analysis</div>
+                    <div class="research-date">Jan 12, 2026</div>
+                  </div>
+                  <div class="research-excerpt">FireCapture uses a dense control panel on the right side. Good: histogram always visible, quick access to gain/exposure. Bad: overwhelming for new users, no dark mode, Windows-centric design patterns that feel out of place on Mac.</div>
+                  <div class="research-tags">
+                    <span class="research-tag">Competitive</span>
+                    <span class="research-tag">UI Reference</span>
+                    <span class="research-tag feature">→ Live Camera Preview</span>
+                  </div>
+                </div>
+                
+                <div class="research-card">
+                  <div class="research-card-header">
+                    <div class="research-title">ZWO ASI SDK Documentation</div>
+                    <div class="research-date">Jan 10, 2026</div>
+                  </div>
+                  <div class="research-excerpt">ASI SDK provides getVideoData() for frame capture. Supports ROI through setROI(startX, startY, width, height). Must call startVideoCapture() before reading frames. USB bandwidth shared across all connected cameras.</div>
+                  <div class="research-tags">
+                    <span class="research-tag">Technical</span>
+                    <span class="research-tag feature">→ Live Camera Preview</span>
+                    <span class="research-tag feature">→ ROI Selection</span>
+                  </div>
+                </div>
+                
+                <div class="research-card">
+                  <div class="research-card-header">
+                    <div class="research-title">SharpCap Quality Scoring Algorithm</div>
+                    <div class="research-date">Jan 8, 2026</div>
+                  </div>
+                  <div class="research-excerpt">SharpCap uses a combination of Laplacian variance and gradient magnitude for quality scoring. The algorithm runs on a downsampled image for performance. Scores are normalized 0-100 with configurable thresholds for "good" vs "poor" seeing.</div>
+                  <div class="research-tags">
+                    <span class="research-tag">Technical</span>
+                    <span class="research-tag">Competitive</span>
+                    <span class="research-tag feature">→ Frame Quality Scoring</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Design System View -->
+        <div class="view" id="design-system">
+          <header class="content-header">
+            <div>
+              <h1 class="page-title">Design System</h1>
+              <p class="page-subtitle">UI conventions for Claude Code to follow</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary">Import from Figma</button>
+              <button class="btn btn-primary">Export to MD</button>
+            </div>
+          </header>
+          
+          <div class="content-body">
+            <div class="design-system-grid">
+              
+              <div class="design-section">
+                <div class="design-section-title">🎨 Colors</div>
+                <div class="color-grid">
+                  <div class="color-swatch" style="background: #0a84ff;">
+                    <span>Primary</span>
+                    <span>#0A84FF</span>
+                  </div>
+                  <div class="color-swatch" style="background: #30d158;">
+                    <span>Success</span>
+                    <span>#30D158</span>
+                  </div>
+                  <div class="color-swatch" style="background: #ff9500;">
+                    <span>Warning</span>
+                    <span>#FF9500</span>
+                  </div>
+                  <div class="color-swatch" style="background: #ff3b30;">
+                    <span>Danger</span>
+                    <span>#FF3B30</span>
+                  </div>
+                  <div class="color-swatch" style="background: #1c1c1e; border: 1px solid #333;">
+                    <span>Background</span>
+                    <span>#1C1C1E</span>
+                  </div>
+                  <div class="color-swatch" style="background: #2c2c2e; border: 1px solid #444;">
+                    <span>Surface</span>
+                    <span>#2C2C2E</span>
+                  </div>
+                  <div class="color-swatch" style="background: #636366;">
+                    <span>Border</span>
+                    <span>#636366</span>
+                  </div>
+                  <div class="color-swatch" style="background: #f2f2f7; color: #1c1c1e; text-shadow: none;">
+                    <span>Text</span>
+                    <span>#F2F2F7</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="design-section">
+                <div class="design-section-title">Aa Typography</div>
+                <div class="typography-sample">
+                  <div class="type-label">Display / 24px / Semibold</div>
+                  <div class="type-display">Laminar</div>
+                </div>
+                <div class="typography-sample">
+                  <div class="type-label">Title / 18px / Semibold</div>
+                  <div class="type-title">Live Camera Preview</div>
+                </div>
+                <div class="typography-sample">
+                  <div class="type-label">Body / 14px / Regular</div>
+                  <div class="type-body">Capture planetary video with precision controls and real-time feedback.</div>
+                </div>
+                <div class="typography-sample">
+                  <div class="type-label">Caption / 12px / Regular</div>
+                  <div class="type-caption">Last updated 2 hours ago</div>
+                </div>
+              </div>
+              
+              <div class="design-section">
+                <div class="design-section-title">⬚ Components</div>
+                <div class="component-grid">
+                  <div>
+                    <div class="type-label" style="margin-bottom: 8px;">Buttons</div>
+                    <div class="component-row">
+                      <button class="sample-btn primary">Primary</button>
+                      <button class="sample-btn secondary">Secondary</button>
+                      <button class="sample-btn ghost">Ghost</button>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="type-label" style="margin-bottom: 8px;">Inputs</div>
+                    <div class="component-row">
+                      <input type="text" class="sample-input" placeholder="Enter value...">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="design-section">
+                <div class="design-section-title">📐 Spacing & Layout</div>
+                <div class="component-grid">
+                  <div class="type-label">Base unit: 4px</div>
+                  <div style="display: flex; gap: 8px; align-items: flex-end; margin-top: 10px;">
+                    <div style="width: 16px; height: 16px; background: var(--accent); border-radius: 2px;" title="4px"></div>
+                    <div style="width: 24px; height: 24px; background: var(--accent); border-radius: 2px;" title="8px"></div>
+                    <div style="width: 32px; height: 32px; background: var(--accent); border-radius: 2px;" title="12px"></div>
+                    <div style="width: 40px; height: 40px; background: var(--accent); border-radius: 2px;" title="16px"></div>
+                    <div style="width: 56px; height: 56px; background: var(--accent); border-radius: 2px;" title="24px"></div>
+                  </div>
+                  <div style="margin-top: 14px;">
+                    <div class="type-label">Border Radius</div>
+                    <div style="display: flex; gap: 10px; margin-top: 8px;">
+                      <div style="width: 40px; height: 40px; background: var(--bg-tertiary); border-radius: 4px; border: 1px solid var(--border-color);"></div>
+                      <div style="width: 40px; height: 40px; background: var(--bg-tertiary); border-radius: 8px; border: 1px solid var(--border-color);"></div>
+                      <div style="width: 40px; height: 40px; background: var(--bg-tertiary); border-radius: 12px; border: 1px solid var(--border-color);"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- NEW: HTML Layout Files Section -->
+              <div class="design-section full-width">
+                <div class="design-section-title">🔗 HTML Layout Files</div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+                  Reference mockups created by Claude Code. View in browser or link to features.
+                </p>
+                <div class="layout-files-list">
+                  <div class="layout-file-item" onclick="window.open('#', '_blank')">
+                    <span class="layout-file-icon">📄</span>
+                    <div class="layout-file-info">
+                      <div class="layout-file-name">main-window-layout.html</div>
+                      <div class="layout-file-desc">Primary app window with camera preview and controls</div>
+                    </div>
+                    <span class="layout-file-status linked">Linked</span>
+                    <div class="layout-file-actions">
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Opening in browser...')">View</button>
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Edit link...')">Edit</button>
+                    </div>
+                  </div>
+                  <div class="layout-file-item" onclick="window.open('#', '_blank')">
+                    <span class="layout-file-icon">📄</span>
+                    <div class="layout-file-info">
+                      <div class="layout-file-name">roi-selection-mockup.html</div>
+                      <div class="layout-file-desc">ROI drag interaction and preset buttons</div>
+                    </div>
+                    <span class="layout-file-status linked">Linked</span>
+                    <div class="layout-file-actions">
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Opening in browser...')">View</button>
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Edit link...')">Edit</button>
+                    </div>
+                  </div>
+                  <div class="layout-file-item" onclick="window.open('#', '_blank')">
+                    <span class="layout-file-icon">📄</span>
+                    <div class="layout-file-info">
+                      <div class="layout-file-name">recording-controls.html</div>
+                      <div class="layout-file-desc">Recording panel with start/stop, frame counter, filename</div>
+                    </div>
+                    <span class="layout-file-status linked">Linked</span>
+                    <div class="layout-file-actions">
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Opening in browser...')">View</button>
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Edit link...')">Edit</button>
+                    </div>
+                  </div>
+                  <div class="layout-file-item" onclick="window.open('#', '_blank')">
+                    <span class="layout-file-icon">📄</span>
+                    <div class="layout-file-info">
+                      <div class="layout-file-name">quality-graph-concept.html</div>
+                      <div class="layout-file-desc">Quality scoring trend graph mockup</div>
+                    </div>
+                    <span class="layout-file-status unlinked">Unlinked</span>
+                    <div class="layout-file-actions">
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Opening in browser...')">View</button>
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Link to feature...')">Link</button>
+                    </div>
+                  </div>
+                  <div class="layout-file-item" onclick="window.open('#', '_blank')">
+                    <span class="layout-file-icon">📄</span>
+                    <div class="layout-file-info">
+                      <div class="layout-file-name">settings-panel.html</div>
+                      <div class="layout-file-desc">Camera settings and preferences UI</div>
+                    </div>
+                    <span class="layout-file-status unlinked">Unlinked</span>
+                    <div class="layout-file-actions">
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Opening in browser...')">View</button>
+                      <button class="layout-action-btn" onclick="event.stopPropagation(); alert('Link to feature...')">Link</button>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top: 14px;">
+                  <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 12px;">+ Add HTML File</button>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
+        <!-- Stories View -->
+        <div class="view" id="stories">
+          <header class="content-header">
+            <div>
+              <h1 class="page-title">Stories</h1>
+              <p class="page-subtitle">Break features into implementable tasks</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary">Generate from Features</button>
+              <button class="btn btn-primary">+ Add Story</button>
+            </div>
+          </header>
+          
+          <div class="content-body">
+            <div class="kanban-board">
+              
+              <div class="kanban-column">
+                <div class="kanban-header">
+                  <div class="kanban-title">Backlog <span class="kanban-count">8</span></div>
+                </div>
+                <div class="kanban-cards">
+                  <div class="story-card">
+                    <div class="story-id">STORY-009</div>
+                    <div class="story-title">Add auto-center ROI on brightest object</div>
+                    <div class="story-meta">
+                      <span class="story-feature">ROI Selection</span>
+                      <span class="story-points">3 pts</span>
+                    </div>
+                  </div>
+                  <div class="story-card">
+                    <div class="story-id">STORY-010</div>
+                    <div class="story-title">Implement quality graph visualization</div>
+                    <div class="story-meta">
+                      <span class="story-feature">Quality Scoring</span>
+                      <span class="story-points">5 pts</span>
+                    </div>
+                  </div>
+                  <div class="story-card">
+                    <div class="story-id">STORY-011</div>
+                    <div class="story-title">Create preset ROI size buttons</div>
+                    <div class="story-meta">
+                      <span class="story-feature">ROI Selection</span>
+                      <span class="story-points">2 pts</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="kanban-column">
+                <div class="kanban-header">
+                  <div class="kanban-title">Ready <span class="kanban-count">6</span></div>
+                </div>
+                <div class="kanban-cards">
+                  <div class="story-card">
+                    <div class="story-id">STORY-006</div>
+                    <div class="story-title">Write .laminar sidecar JSON with capture metadata</div>
+                    <div class="story-meta">
+                      <span class="story-feature">SER Recording</span>
+                      <span class="story-points">3 pts</span>
+                    </div>
+                  </div>
+                  <div class="story-card">
+                    <div class="story-id">STORY-007</div>
+                    <div class="story-title">Add drag-to-select ROI interaction</div>
+                    <div class="story-meta">
+                      <span class="story-feature">ROI Selection</span>
+                      <span class="story-points">5 pts</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="kanban-column">
+                <div class="kanban-header">
+                  <div class="kanban-title">In Progress <span class="kanban-count">2</span></div>
+                </div>
+                <div class="kanban-cards">
+                  <div class="story-card">
+                    <div class="story-id">STORY-004</div>
+                    <div class="story-title">Implement histogram overlay on preview</div>
+                    <div class="story-meta">
+                      <span class="story-feature">Camera Preview</span>
+                      <span class="story-points">5 pts</span>
+                    </div>
+                  </div>
+                  <div class="story-card">
+                    <div class="story-id">STORY-005</div>
+                    <div class="story-title">Add frame counter during recording</div>
+                    <div class="story-meta">
+                      <span class="story-feature">SER Recording</span>
+                      <span class="story-points">2 pts</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="kanban-column">
+                <div class="kanban-header">
+                  <div class="kanban-title">Done <span class="kanban-count">8</span></div>
+                </div>
+                <div class="kanban-cards">
+                  <div class="story-card" style="opacity: 0.7;">
+                    <div class="story-id">STORY-001</div>
+                    <div class="story-title">Connect to ZWO camera via SDK</div>
+                    <div class="story-meta">
+                      <span class="story-feature">Camera Preview</span>
+                      <span class="story-points">5 pts</span>
+                    </div>
+                  </div>
+                  <div class="story-card" style="opacity: 0.7;">
+                    <div class="story-id">STORY-002</div>
+                    <div class="story-title">Display live preview at 30fps</div>
+                    <div class="story-meta">
+                      <span class="story-feature">Camera Preview</span>
+                      <span class="story-points">5 pts</span>
+                    </div>
+                  </div>
+                  <div class="story-card" style="opacity: 0.7;">
+                    <div class="story-id">STORY-003</div>
+                    <div class="story-title">Write frames to SER file format</div>
+                    <div class="story-meta">
+                      <span class="story-feature">SER Recording</span>
+                      <span class="story-points">8 pts</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+        </div>
+
+        <!-- Export View -->
+        <div class="view" id="export">
+          <header class="content-header">
+            <div>
+              <h1 class="page-title">Export to Claude Code</h1>
+              <p class="page-subtitle">Generate markdown files for your project</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary">Export All</button>
+            </div>
+          </header>
+          
+          <div class="content-body">
+            <div class="export-layout">
+              <div class="export-files">
+                <div class="section-title" style="margin-bottom: 14px;">Project Files</div>
+                <div class="file-list">
+                  <div class="file-item selected" onclick="selectFile(this)">
+                    <span class="file-icon">📄</span>
+                    <div class="file-info">
+                      <div class="file-name">CLAUDE.md</div>
+                      <div class="file-desc">Project context and conventions</div>
+                    </div>
+                    <span class="file-status ready">Ready</span>
+                  </div>
+                  <div class="file-item" onclick="selectFile(this)">
+                    <span class="file-icon">📄</span>
+                    <div class="file-info">
+                      <div class="file-name">FEATURES.md</div>
+                      <div class="file-desc">All features with user stories</div>
+                    </div>
+                    <span class="file-status ready">Ready</span>
+                  </div>
+                  <div class="file-item" onclick="selectFile(this)">
+                    <span class="file-icon">📄</span>
+                    <div class="file-info">
+                      <div class="file-name">UI_CONVENTIONS.md</div>
+                      <div class="file-desc">Design system for implementation</div>
+                    </div>
+                    <span class="file-status ready">Ready</span>
+                  </div>
+                  <div class="file-item" onclick="selectFile(this)">
+                    <span class="file-icon">📄</span>
+                    <div class="file-info">
+                      <div class="file-name">ARCHITECTURE.md</div>
+                      <div class="file-desc">Technical structure and patterns</div>
+                    </div>
+                    <span class="file-status draft">Draft</span>
+                  </div>
+                  <div class="file-item" onclick="selectFile(this)">
+                    <span class="file-icon">📁</span>
+                    <div class="file-info">
+                      <div class="file-name">docs/stories/</div>
+                      <div class="file-desc">24 story files</div>
+                    </div>
+                    <span class="file-status ready">Ready</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="export-preview">
+                <div class="preview-header">
+                  <span>CLAUDE.md</span>
+                  <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 11px;">Copy</button>
+                </div>
+                <div class="preview-content"><span class="comment"># Laminar</span>
+
+<span class="heading">## Overview</span>
+macOS app for planetary capture.
+Connects to ZWO cameras, records SER.
+
+<span class="heading">## Tech Stack</span>
+<span class="list">- Swift 5.9 / SwiftUI</span>
+<span class="list">- ZWO ASI SDK</span>
+<span class="list">- macOS 14.0+</span>
+
+<span class="heading">## Architecture</span>
+<span class="list">- MVVM pattern</span>
+<span class="list">- CameraManager → SDK</span>
+<span class="list">- PreviewEngine → frames</span>
+<span class="list">- RecordingService → SER</span>
+
+<span class="heading">## Current Sprint</span>
+Histogram, ROI selection
+See docs/stories/</div>
+                <div class="export-actions">
+                  <button class="btn btn-secondary" style="flex: 1;">Preview</button>
+                  <button class="btn btn-primary" style="flex: 1;">Export</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== CHAT PANEL ===== -->
+      <div class="chat-panel" id="chatPanel">
+        <div class="chat-header">
+          <div class="chat-title">
+            <div class="agent-badge">🤖</div>
+            <span>BMAD Assistant</span>
+          </div>
+          <button class="chat-toggle" onclick="toggleChat()">
+            <span>Hide</span> ◀
+          </button>
+        </div>
+
+        <div class="chat-messages">
+          <!-- Agent Selector -->
+          <div class="agent-indicator">
+            <div class="agent-indicator-icon pm">📋</div>
+            <div class="agent-indicator-info">
+              <div class="agent-indicator-name">Product Manager</div>
+              <div class="agent-indicator-role">Defining features & requirements</div>
+            </div>
+            <div style="position: relative;">
+              <button class="agent-selector" onclick="toggleAgentMenu()">
+                Switch ▾
+              </button>
+              <div class="agent-menu" id="agentMenu">
+                <div class="agent-menu-item" onclick="switchAgent('analyst')">
+                  <div class="agent-indicator-icon analyst" style="width:24px;height:24px;font-size:12px;">🔍</div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-inverse);">Business Analyst</div>
+                    <div style="font-size:10px;color:var(--text-tertiary);">Research & discovery</div>
+                  </div>
+                </div>
+                <div class="agent-menu-item" onclick="switchAgent('pm')">
+                  <div class="agent-indicator-icon pm" style="width:24px;height:24px;font-size:12px;">📋</div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-inverse);">Product Manager</div>
+                    <div style="font-size:10px;color:var(--text-tertiary);">Features & requirements</div>
+                  </div>
+                </div>
+                <div class="agent-menu-item" onclick="switchAgent('architect')">
+                  <div class="agent-indicator-icon architect" style="width:24px;height:24px;font-size:12px;">🏗</div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-inverse);">System Architect</div>
+                    <div style="font-size:10px;color:var(--text-tertiary);">Technical design</div>
+                  </div>
+                </div>
+                <div class="agent-menu-item" onclick="switchAgent('scrum')">
+                  <div class="agent-indicator-icon scrum" style="width:24px;height:24px;font-size:12px;">📊</div>
+                  <div>
+                    <div style="font-size:12px;color:var(--text-inverse);">Scrum Master</div>
+                    <div style="font-size:10px;color:var(--text-tertiary);">Sprint planning</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conversation -->
+          <div class="message assistant">
+            <div class="message-avatar">📋</div>
+            <div class="message-content">
+              <div class="message-bubble">
+                I see you're working on the <strong>Frame Quality Scoring</strong> feature but it's still in draft. Would you like me to help flesh out the user story and acceptance criteria?
+              </div>
+              <div class="message-meta">PM Agent • just now</div>
+            </div>
+          </div>
+
+          <div class="message user">
+            <div class="message-avatar">A</div>
+            <div class="message-content">
+              <div class="message-bubble">
+                Yes! The idea is to show a real-time quality score so users know when atmospheric seeing is good enough to start recording.
+              </div>
+              <div class="message-meta">You • just now</div>
+            </div>
+          </div>
+
+          <div class="message assistant">
+            <div class="message-avatar">📋</div>
+            <div class="message-content">
+              <div class="message-bubble">
+                Great context! Based on your research notes about FireCapture, I'd suggest this user story:<br><br>
+                <em>"As a planetary imager, I want to see a real-time quality score based on frame sharpness, so I can start recording when seeing conditions are optimal."</em><br><br>
+                For acceptance criteria, I'm thinking:<br>
+                • Calculate sharpness using Laplacian variance<br>
+                • Display score 0-100 with color coding<br>
+                • Show rolling 30-second trend graph<br>
+                • Optional: auto-trigger recording above threshold<br><br>
+                Should I add this to the feature card?
+              </div>
+              <div class="message-action" onclick="alert('Feature updated!')">
+                ✓ Update Feature Card
+              </div>
+              <div class="message-meta">PM Agent • just now</div>
+            </div>
+          </div>
+
+          <div class="message user">
+            <div class="message-avatar">A</div>
+            <div class="message-content">
+              <div class="message-bubble">
+                That looks perfect. Yes, add it!
+              </div>
+              <div class="message-meta">You • just now</div>
+            </div>
+          </div>
+
+          <div class="message assistant">
+            <div class="message-avatar">📋</div>
+            <div class="message-content">
+              <div class="typing-indicator">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="chat-input-wrapper">
+            <textarea class="chat-input" placeholder="Describe what you want to build..." rows="1"></textarea>
+            <button class="chat-send">↑</button>
+          </div>
+          <div class="quick-prompts">
+            <span class="quick-prompt">Define a new feature</span>
+            <span class="quick-prompt">Review requirements</span>
+            <span class="quick-prompt">Generate stories</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const viewId = item.dataset.view;
+        if (viewId) switchView(viewId);
+      });
+    });
+
+    function switchView(viewId) {
+      document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.remove('active');
+        if (nav.dataset.view === viewId) nav.classList.add('active');
+      });
+      document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function toggleChat() {
+      const panel = document.getElementById('chatPanel');
+      const btn = document.querySelector('.chat-toggle');
+      panel.classList.toggle('collapsed');
+      btn.innerHTML = panel.classList.contains('collapsed') ? '▶' : '<span>Hide</span> ◀';
+    }
+
+    function toggleAgentMenu() {
+      document.getElementById('agentMenu').classList.toggle('show');
+    }
+
+    function switchAgent(agent) {
+      document.getElementById('agentMenu').classList.remove('show');
+      // In real app, this would switch the BMAD agent
+      console.log('Switched to agent:', agent);
+    }
+
+    function selectFile(element) {
+      document.querySelectorAll('.file-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      element.classList.add('selected');
+    }
+
+    // Close menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.agent-selector') && !e.target.closest('.agent-menu')) {
+        document.getElementById('agentMenu').classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>

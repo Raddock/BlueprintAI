@@ -1,0 +1,554 @@
+# Architect Project Manifest
+# This file is managed by Architect app - manual edits are preserved
+
+manifest_version: "1.0"
+
+project:
+  id: "proj_blueprint_ai_001"
+  name: "Blueprint AI"
+  description: "Visual planning app for Claude Code projects"
+  type: "mac-app"
+  level: 2
+  phase: "requirements"
+  created_at: "2026-01-28T10:00:00Z"
+  updated_at: "2026-01-29T11:30:00Z"
+
+sources:
+  project_root: "./"
+  claude_md: "./CLAUDE.md"
+  features_md: "./FEATURES.md"
+  architecture_md: "./ARCHITECTURE.md"
+  stories_folder: "./docs/stories/"
+  mockups_folder: "./mockups/"
+
+features:
+  - id: "feat_001"
+    title: "Project Dashboard"
+    status: "draft"
+    user_story: "As a user, I want to see my project's overall status at a glance, so I know what phase I'm in and what to do next."
+    source_file: "./FEATURES.md"
+    source_line: 18
+    acceptance_criteria:
+      - id: "ac_001_01"
+        text: "Displays project name and description"
+        done: false
+      - id: "ac_001_02"
+        text: "Shows phase tracker with 5 stages"
+        done: false
+      - id: "ac_001_03"
+        text: "Shows stats: features, mockups, stories"
+        done: false
+      - id: "ac_001_04"
+        text: "What's Next section with recommended actions"
+        done: false
+    mockups:
+      - path: "./mockups/blueprint_ai_dashboard-ui.png"
+        label: "Dashboard view"
+    research_links: []
+    story_links: []
+
+  - id: "feat_002"
+    title: "Feature Cards"
+    status: "draft"
+    user_story: "As a user, I want to see all my planned features as visual cards, so I can understand scope and track completion."
+    source_file: "./FEATURES.md"
+    source_line: 45
+    acceptance_criteria:
+      - id: "ac_002_01"
+        text: "Displays feature title and status badge"
+        done: false
+      - id: "ac_002_02"
+        text: "Shows mockup thumbnail"
+        done: false
+      - id: "ac_002_03"
+        text: "Displays user story in quote format"
+        done: false
+      - id: "ac_002_04"
+        text: "Lists acceptance criteria with checkboxes"
+        done: false
+      - id: "ac_002_05"
+        text: "Can add new feature"
+        done: false
+    mockups:
+      - path: "./mockups/feature_planning_blueprint_ai_dashboard.png"
+        label: "Features grid view"
+    research_links: []
+    story_links: []
+
+  - id: "feat_005"
+    title: "Story Board (Kanban)"
+    status: "draft"
+    user_story: "As a user, I want to see my implementation tasks as a Kanban board, so I can track what's ready for Claude Code."
+    source_file: "./FEATURES.md"
+    source_line: 112
+    acceptance_criteria:
+      - id: "ac_005_01"
+        text: "Four columns: Backlog, Ready, In Progress, Done"
+        done: false
+      - id: "ac_005_02"
+        text: "Story cards show ID, title, feature, points"
+        done: false
+      - id: "ac_005_03"
+        text: "Can drag stories between columns"
+        done: false
+      - id: "ac_005_04"
+        text: "Generate from Features creates stories automatically"
+        done: false
+    mockups:
+      - path: "./mockups/blueprint_ai_stories_dashboard_with_bmad_assistant.png"
+        label: "Kanban board"
+    research_links:
+      - "research_001"
+    story_links: []
+
+  - id: "feat_006"
+    title: "Export Engine"
+    status: "draft"
+    user_story: "As a user, I want to export my planning as clean markdown files, so Claude Code can read them directly."
+    source_file: "./FEATURES.md"
+    source_line: 140
+    acceptance_criteria:
+      - id: "ac_006_01"
+        text: "Shows list of exportable files"
+        done: false
+      - id: "ac_006_02"
+        text: "Preview pane shows rendered markdown"
+        done: false
+      - id: "ac_006_03"
+        text: "Can export individual or all files"
+        done: false
+      - id: "ac_006_04"
+        text: "Generates CLAUDE.md, FEATURES.md, stories/*"
+        done: false
+    mockups:
+      - path: "./mockups/blueprint_ai_export_claude_code_ui.png"
+        label: "Export view"
+    research_links: []
+    story_links: []
+
+  - id: "feat_007"
+    title: "Chat Panel (BMAD)"
+    status: "draft"
+    user_story: "As a user, I want to talk through my planning with AI agents, so I can think out loud and have the app capture structured output."
+    source_file: "./FEATURES.md"
+    source_line: 175
+    acceptance_criteria:
+      - id: "ac_007_01"
+        text: "Persistent chat panel on right side"
+        done: false
+      - id: "ac_007_02"
+        text: "Can switch between agents (Analyst, PM, Architect, Scrum)"
+        done: false
+      - id: "ac_007_03"
+        text: "Agent responses include action buttons"
+        done: false
+      - id: "ac_007_04"
+        text: "Clicking action applies changes to UI"
+        done: false
+    mockups:
+      - path: "./mockups/blueprint_ai_research_panel_with_bmad_assistant.png"
+        label: "Chat with BMAD agents"
+    research_links:
+      - "research_002"
+    story_links: []
+
+  - id: "feat_008"
+    title: "Markdown Parser"
+    status: "draft"
+    user_story: "As a user, I want to import my existing markdown files, so I don't have to start from scratch."
+    source_file: "./FEATURES.md"
+    source_line: 210
+    acceptance_criteria:
+      - id: "ac_008_01"
+        text: "Scans project folder for known files"
+        done: false
+      - id: "ac_008_02"
+        text: "Parses features from headers and bullets"
+        done: false
+      - id: "ac_008_03"
+        text: "Extracts user stories from quoted text"
+        done: false
+      - id: "ac_008_04"
+        text: "Handles parse errors gracefully"
+        done: false
+    mockups: []
+    research_links: []
+    story_links: []
+
+  - id: "feat_009"
+    title: "Project Manifest"
+    status: "draft"
+    user_story: "As a user, I want my project state saved reliably, so I can close and reopen without losing work."
+    source_file: "./FEATURES.md"
+    source_line: 245
+    acceptance_criteria:
+      - id: "ac_009_01"
+        text: "Created automatically for new projects"
+        done: false
+      - id: "ac_009_02"
+        text: "Stores features, research, stories with IDs"
+        done: false
+      - id: "ac_009_03"
+        text: "Auto-saves on changes"
+        done: false
+      - id: "ac_009_04"
+        text: "Human-readable YAML format"
+        done: false
+    mockups: []
+    research_links: []
+    story_links: []
+
+research: []
+
+stories:
+  # Sprint 1: Foundation
+  - id: "story_001"
+    title: "Create Xcode Project Structure"
+    status: "not_started"
+    feature_link: "feat_009"
+    points: 2
+    description: "Set up Xcode project with folders, dependencies, and build settings"
+    source_file: "./docs/stories/S-001.md"
+    sprint: 1
+    
+  - id: "story_002"
+    title: "Define Core Data Models"
+    status: "not_started"
+    feature_link: "feat_009"
+    points: 5
+    description: "Create Swift models matching manifest schema"
+    source_file: "./docs/stories/S-002.md"
+    sprint: 1
+    dependencies: ["story_001"]
+    
+  - id: "story_003"
+    title: "Implement ManifestStore"
+    status: "not_started"
+    feature_link: "feat_009"
+    points: 5
+    description: "Central store for loading/saving architect.yaml"
+    sprint: 1
+    dependencies: ["story_002"]
+    
+  - id: "story_004"
+    title: "Create App Shell with Navigation"
+    status: "not_started"
+    feature_link: "feat_001"
+    points: 3
+    description: "Three-column layout with sidebar navigation"
+    sprint: 1
+    dependencies: ["story_001"]
+    
+  - id: "story_005"
+    title: "Implement Project Selector"
+    status: "not_started"
+    feature_link: "feat_001"
+    points: 3
+    description: "Open/create projects via file picker"
+    sprint: 1
+    dependencies: ["story_003"]
+    
+  - id: "story_006"
+    title: "Create New Project Flow"
+    status: "not_started"
+    feature_link: "feat_009"
+    points: 3
+    description: "Wizard for initializing new projects"
+    sprint: 1
+    dependencies: ["story_003"]
+
+  # Sprint 2: Core Views
+  - id: "story_007"
+    title: "Build Dashboard View"
+    status: "not_started"
+    feature_link: "feat_001"
+    points: 5
+    description: "Home view with phase tracker, stats, and actions"
+    source_file: "./docs/stories/S-007.md"
+    sprint: 2
+    dependencies: ["story_003", "story_004"]
+    
+  - id: "story_008"
+    title: "Build Features Grid View"
+    status: "not_started"
+    feature_link: "feat_002"
+    points: 5
+    description: "2-column grid of feature cards"
+    sprint: 2
+    dependencies: ["story_003"]
+    
+  - id: "story_009"
+    title: "Build Feature Card Component"
+    status: "not_started"
+    feature_link: "feat_002"
+    points: 5
+    description: "Reusable card showing feature summary"
+    sprint: 2
+    dependencies: ["story_008"]
+    
+  - id: "story_010"
+    title: "Build Feature Detail Sheet"
+    status: "not_started"
+    feature_link: "feat_002"
+    points: 5
+    description: "Full feature editing in sheet modal"
+    sprint: 2
+    dependencies: ["story_009"]
+    
+  - id: "story_011"
+    title: "Build Add Feature Flow"
+    status: "not_started"
+    feature_link: "feat_002"
+    points: 3
+    description: "Create new feature from scratch"
+    sprint: 2
+    dependencies: ["story_010"]
+    
+  - id: "story_012"
+    title: "Build Stories Kanban View"
+    status: "not_started"
+    feature_link: "feat_005"
+    points: 8
+    description: "Four-column Kanban board for stories"
+    sprint: 2
+    dependencies: ["story_003"]
+    
+  - id: "story_013"
+    title: "Implement Story Card Drag & Drop"
+    status: "not_started"
+    feature_link: "feat_005"
+    points: 5
+    description: "Drag stories between status columns"
+    sprint: 2
+    dependencies: ["story_012"]
+    
+  - id: "story_014"
+    title: "Build Story Detail Sheet"
+    status: "not_started"
+    feature_link: "feat_005"
+    points: 3
+    description: "View/edit single story"
+    sprint: 2
+    dependencies: ["story_012"]
+
+  # Sprint 3: Import/Export
+  - id: "story_015"
+    title: "Build Markdown Scanner"
+    status: "not_started"
+    feature_link: "feat_008"
+    points: 5
+    description: "Scan project folder for known markdown files"
+    sprint: 3
+    dependencies: ["story_002"]
+    
+  - id: "story_016"
+    title: "Build Feature Parser"
+    status: "not_started"
+    feature_link: "feat_008"
+    points: 8
+    description: "Parse FEATURES.md to extract feature data"
+    sprint: 3
+    dependencies: ["story_015"]
+    
+  - id: "story_017"
+    title: "Build Story Parser"
+    status: "not_started"
+    feature_link: "feat_008"
+    points: 5
+    description: "Parse story files from docs/stories/"
+    sprint: 3
+    dependencies: ["story_015"]
+    
+  - id: "story_018"
+    title: "Build Import Preview UI"
+    status: "not_started"
+    feature_link: "feat_008"
+    points: 5
+    description: "Show scan results before importing"
+    sprint: 3
+    dependencies: ["story_016", "story_017"]
+    
+  - id: "story_019"
+    title: "Build Export Engine Core"
+    status: "not_started"
+    feature_link: "feat_006"
+    points: 8
+    description: "Transform manifest data to markdown"
+    sprint: 3
+    dependencies: ["story_002"]
+    
+  - id: "story_020"
+    title: "Build Export Preview UI"
+    status: "not_started"
+    feature_link: "feat_006"
+    points: 5
+    description: "Preview exported files before writing"
+    sprint: 3
+    dependencies: ["story_019"]
+    
+  - id: "story_021"
+    title: "Implement Export File Writing"
+    status: "not_started"
+    feature_link: "feat_006"
+    points: 3
+    description: "Write exported markdown to disk"
+    sprint: 3
+    dependencies: ["story_020"]
+
+  # Sprint 4: Chat Integration
+  - id: "story_022"
+    title: "Build Chat Panel UI"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 5
+    description: "Collapsible right panel for AI chat"
+    source_file: "./docs/stories/S-022.md"
+    sprint: 4
+    dependencies: ["story_004"]
+    
+  - id: "story_023"
+    title: "Build Message Components"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 3
+    description: "User/assistant bubbles, typing indicator"
+    sprint: 4
+    dependencies: ["story_022"]
+    
+  - id: "story_024"
+    title: "Build Agent Selector"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 3
+    description: "Dropdown to switch BMAD agents"
+    sprint: 4
+    dependencies: ["story_022"]
+    
+  - id: "story_025"
+    title: "Implement ChatService"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 8
+    description: "Anthropic API client with streaming"
+    sprint: 4
+    dependencies: ["story_002"]
+    
+  - id: "story_026"
+    title: "Create Agent System Prompts"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 5
+    description: "Write prompts for each BMAD agent"
+    sprint: 4
+    
+  - id: "story_027"
+    title: "Implement Action Parsing"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 5
+    description: "Parse [ACTION:] blocks from AI responses"
+    sprint: 4
+    dependencies: ["story_025"]
+    
+  - id: "story_028"
+    title: "Implement Action Execution"
+    status: "not_started"
+    feature_link: "feat_007"
+    points: 5
+    description: "Apply AI actions to ManifestStore"
+    sprint: 4
+    dependencies: ["story_027", "story_003"]
+
+  # Sprint 5: Polish
+  - id: "story_029"
+    title: "Implement File Watcher"
+    status: "not_started"
+    feature_link: "feat_010"
+    points: 5
+    description: "Monitor project folder for external changes"
+    sprint: 5
+    dependencies: ["story_003"]
+    
+  - id: "story_030"
+    title: "Build Sync Conflict UI"
+    status: "not_started"
+    feature_link: "feat_010"
+    points: 5
+    description: "Prompt user when external changes detected"
+    sprint: 5
+    dependencies: ["story_029"]
+    
+  - id: "story_031"
+    title: "Build Research Notes View"
+    status: "not_started"
+    feature_link: "feat_003"
+    points: 5
+    description: "View and manage research notes"
+    sprint: 5
+    dependencies: ["story_003"]
+    
+  - id: "story_032"
+    title: "Build Design System View"
+    status: "not_started"
+    feature_link: "feat_004"
+    points: 5
+    description: "View and edit design tokens"
+    sprint: 5
+    dependencies: ["story_003"]
+    
+  - id: "story_033"
+    title: "Final Polish & Bug Fixes"
+    status: "not_started"
+    feature_link: null
+    points: 5
+    description: "Keyboard nav, empty states, error handling"
+    sprint: 5
+
+design_system:
+  colors:
+    - name: "Primary"
+      hex: "#0A84FF"
+      usage: "Actions, links"
+    - name: "Success"
+      hex: "#34C759"
+      usage: "Complete states"
+    - name: "Warning"
+      hex: "#FF9500"
+      usage: "Draft, attention"
+    - name: "Background"
+      hex: "#1C1C1E"
+      usage: "App background (dark mode)"
+    - name: "Surface"
+      hex: "#2C2C2E"
+      usage: "Cards, panels"
+    - name: "Sidebar"
+      hex: "#2C2C2E"
+      usage: "Navigation sidebar"
+  typography:
+    - name: "Display"
+      size: 24
+      weight: "semibold"
+    - name: "Title"
+      size: 16
+      weight: "semibold"
+    - name: "Body"
+      size: 14
+      weight: "regular"
+    - name: "Caption"
+      size: 12
+      weight: "regular"
+    - name: "Code"
+      size: 12
+      weight: "regular"
+      font: "JetBrains Mono"
+  spacing:
+    base_unit: 4
+    scale: [4, 8, 12, 16, 20, 24, 32]
+  border_radius:
+    small: 6
+    medium: 10
+    large: 14
+
+ui_state:
+  current_view: "dashboard"
+  sidebar_collapsed: false

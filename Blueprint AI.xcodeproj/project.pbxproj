@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5F5A580B2F2BB24800D98981 /* Yams in Frameworks */ = {isa = PBXBuildFile; productRef = 5F237DD22F2BAE0200599DB2 /* Yams */; };
+		5F5A580C2F2BB24800D98981 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = 5F237DD32F2BAE0200599DB2 /* Markdown */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		5F237DAC2F2BAE0100599DB2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +57,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5F5A580C2F2BB24800D98981 /* Markdown in Frameworks */,
+				5F5A580B2F2BB24800D98981 /* Yams in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +119,8 @@
 			);
 			name = "Blueprint AI";
 			packageProductDependencies = (
+				5F237DD22F2BAE0200599DB2 /* Yams */,
+				5F237DD32F2BAE0200599DB2 /* Markdown */,
 			);
 			productName = "Blueprint AI";
 			productReference = 5F237D9E2F2BAE0000599DB2 /* Blueprint AI.app */;
@@ -195,6 +204,10 @@
 			);
 			mainGroup = 5F237D952F2BAE0000599DB2;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5F237DD02F2BAE0200599DB2 /* XCRemoteSwiftPackageReference "Yams" */,
+				5F237DD12F2BAE0200599DB2 /* XCRemoteSwiftPackageReference "swift-markdown" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5F237D9F2F2BAE0000599DB2 /* Products */;
 			projectDirPath = "";
@@ -400,8 +413,18 @@
 				DEVELOPMENT_TEAM = 5B5LD8F9AA;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -432,8 +455,18 @@
 				DEVELOPMENT_TEAM = 5B5LD8F9AA;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_INCOMING_NETWORK_CONNECTIONS = NO;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
 				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = NO;
+				ENABLE_RESOURCE_ACCESS_BLUETOOTH = NO;
+				ENABLE_RESOURCE_ACCESS_CALENDARS = NO;
+				ENABLE_RESOURCE_ACCESS_CAMERA = NO;
+				ENABLE_RESOURCE_ACCESS_CONTACTS = NO;
+				ENABLE_RESOURCE_ACCESS_LOCATION = NO;
+				ENABLE_RESOURCE_ACCESS_PRINTING = NO;
+				ENABLE_RESOURCE_ACCESS_USB = NO;
+				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -573,6 +606,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5F237DD02F2BAE0200599DB2 /* XCRemoteSwiftPackageReference "Yams" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jpsim/Yams.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.0.0;
+			};
+		};
+		5F237DD12F2BAE0200599DB2 /* XCRemoteSwiftPackageReference "swift-markdown" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-markdown.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5F237DD22F2BAE0200599DB2 /* Yams */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5F237DD02F2BAE0200599DB2 /* XCRemoteSwiftPackageReference "Yams" */;
+			productName = Yams;
+		};
+		5F237DD32F2BAE0200599DB2 /* Markdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5F237DD12F2BAE0200599DB2 /* XCRemoteSwiftPackageReference "swift-markdown" */;
+			productName = Markdown;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5F237D962F2BAE0000599DB2 /* Project object */;
 }

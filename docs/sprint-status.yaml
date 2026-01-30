@@ -1,0 +1,270 @@
+# Blueprint AI Sprint Status
+# Generated: 2026-01-29
+# Updated by: Claude Code session
+
+version: "1.0"
+project_name: "Blueprint AI"
+project_level: 2
+current_sprint: 5
+sprint_plan_path: "docs/sprint-plan-blueprint-ai-2026-01-29.md"
+
+sprints:
+  - sprint_number: 1
+    name: "Foundation"
+    goal: "Remove chat code and establish project loading foundation"
+    start_date: "2026-01-30"
+    end_date: "2026-02-05"
+    capacity_points: 22
+    committed_points: 22
+    completed_points: 17
+    status: "complete"
+    stories:
+      - id: "STORY-032"
+        title: "Define Data Models"
+        epic: "Infrastructure"
+        points: 3
+        status: "done"
+      - id: "STORY-001"
+        title: "Delete Chat Services"
+        epic: "EPIC-001"
+        points: 3
+        status: "done"
+      - id: "STORY-002"
+        title: "Delete Chat UI"
+        epic: "EPIC-001"
+        points: 2
+        status: "done"
+      - id: "STORY-003"
+        title: "Simplify Settings View"
+        epic: "EPIC-001"
+        points: 3
+        status: "not_started"
+      - id: "STORY-004"
+        title: "Simplify Onboarding"
+        epic: "EPIC-001"
+        points: 2
+        status: "not_started"
+      - id: "STORY-005"
+        title: "Implement BMADFileReader Service"
+        epic: "EPIC-002"
+        points: 5
+        status: "done"
+      - id: "STORY-033"
+        title: "Update Project Navigation Structure"
+        epic: "Infrastructure"
+        points: 2
+        status: "done"
+      - id: "STORY-006"
+        title: "Implement Open Project Flow"
+        epic: "EPIC-002"
+        points: 2
+        status: "done"
+
+  - sprint_number: 2
+    name: "Core Loading & Dashboard"
+    goal: "Complete project loading and display dashboard"
+    start_date: "2026-02-06"
+    end_date: "2026-02-12"
+    capacity_points: 22
+    committed_points: 22
+    completed_points: 20
+    status: "complete"
+    stories:
+      - id: "STORY-007"
+        title: "Update ManifestStore for BMAD Loading"
+        epic: "EPIC-002"
+        points: 5
+        status: "done"
+      - id: "STORY-009"
+        title: "Read Sprint Status and Stories"
+        epic: "EPIC-002"
+        points: 5
+        status: "done"
+      - id: "STORY-008"
+        title: "Remember Last Opened Project"
+        epic: "EPIC-002"
+        points: 2
+        status: "not_started"
+      - id: "STORY-010"
+        title: "Display Phase Tracker"
+        epic: "EPIC-003"
+        points: 3
+        status: "done"
+      - id: "STORY-011"
+        title: "Display Project Statistics"
+        epic: "EPIC-003"
+        points: 3
+        status: "done"
+      - id: "STORY-034"
+        title: "Create Empty State Views"
+        epic: "Infrastructure"
+        points: 2
+        status: "done"
+      - id: "STORY-012"
+        title: "Show What's Next Recommendations"
+        epic: "EPIC-003"
+        points: 2
+        status: "done"
+
+  - sprint_number: 3
+    name: "Stories Kanban"
+    goal: "Implement story Kanban with drag-to-update status"
+    start_date: "2026-02-13"
+    end_date: "2026-02-19"
+    capacity_points: 22
+    committed_points: 22
+    completed_points: 10
+    status: "complete"
+    stories:
+      - id: "STORY-016"
+        title: "Display Stories in Kanban Columns"
+        epic: "EPIC-005"
+        points: 5
+        status: "done"
+      - id: "STORY-017"
+        title: "Implement Drag and Drop for Stories"
+        epic: "EPIC-005"
+        points: 5
+        status: "not_started"
+        notes: "Deferred - app is now read-only viewer"
+      - id: "STORY-018"
+        title: "Implement SprintStatusWriter Service"
+        epic: "EPIC-005"
+        points: 5
+        status: "not_started"
+        notes: "Deferred - app is now read-only viewer"
+      - id: "STORY-019"
+        title: "Wire Drag-Drop to Status Writer"
+        epic: "EPIC-005"
+        points: 2
+        status: "not_started"
+        notes: "Deferred - app is now read-only viewer"
+      - id: "STORY-013"
+        title: "Parse Features from PRD"
+        epic: "EPIC-004"
+        points: 3
+        status: "done"
+      - id: "STORY-014"
+        title: "Display Feature Cards Grid"
+        epic: "EPIC-004"
+        points: 2
+        status: "done"
+
+  - sprint_number: 4
+    name: "Design System, Mockups, Research"
+    goal: "Complete remaining core views"
+    start_date: "2026-02-20"
+    end_date: "2026-02-26"
+    capacity_points: 22
+    committed_points: 22
+    completed_points: 14
+    status: "complete"
+    stories:
+      - id: "STORY-020"
+        title: "Implement DesignSystemParser"
+        epic: "EPIC-006"
+        points: 5
+        status: "not_started"
+        notes: "Design token parsing not implemented, mockup scanning works"
+      - id: "STORY-021"
+        title: "Display Design Tokens Visually"
+        epic: "EPIC-006"
+        points: 3
+        status: "not_started"
+      - id: "STORY-022"
+        title: "Implement MockupScanner Service"
+        epic: "EPIC-007"
+        points: 3
+        status: "done"
+      - id: "STORY-023"
+        title: "Configure Mockups Folder in Settings"
+        epic: "EPIC-007"
+        points: 2
+        status: "done"
+      - id: "STORY-024"
+        title: "Display Mockups List"
+        epic: "EPIC-007"
+        points: 3
+        status: "done"
+      - id: "STORY-025"
+        title: "Open Mockups in External Apps"
+        epic: "EPIC-007"
+        points: 2
+        status: "done"
+      - id: "STORY-028"
+        title: "Parse Research Files"
+        epic: "EPIC-009"
+        points: 3
+        status: "done"
+      - id: "STORY-015"
+        title: "Display Feature Details"
+        epic: "EPIC-004"
+        points: 1
+        status: "done"
+
+  - sprint_number: 5
+    name: "Research, Export & Polish"
+    goal: "Complete research panel, export, and polish for release"
+    start_date: "2026-02-27"
+    end_date: "2026-03-05"
+    capacity_points: 22
+    committed_points: 20
+    completed_points: 3
+    status: "in_progress"
+    stories:
+      - id: "STORY-029"
+        title: "Display Research Notes List"
+        epic: "EPIC-009"
+        points: 3
+        status: "done"
+      - id: "STORY-030"
+        title: "Implement ResearchWriter Service"
+        epic: "EPIC-009"
+        points: 3
+        status: "not_started"
+        notes: "Deferred - app is now read-only viewer"
+      - id: "STORY-031"
+        title: "Add Research Note UI"
+        epic: "EPIC-009"
+        points: 3
+        status: "not_started"
+        notes: "Deferred - app is now read-only viewer"
+      - id: "STORY-026"
+        title: "Implement Export View"
+        epic: "EPIC-008"
+        points: 3
+        status: "not_started"
+        notes: "Removed - not needed for read-only viewer"
+      - id: "STORY-027"
+        title: "Export CLAUDE.md and FEATURES.md"
+        epic: "EPIC-008"
+        points: 3
+        status: "not_started"
+        notes: "Removed - not needed for read-only viewer"
+      - id: "STORY-035"
+        title: "Polish and Testing"
+        epic: "Infrastructure"
+        points: 5
+        status: "not_started"
+
+metrics:
+  total_stories: 35
+  total_points: 108
+  stories_complete: 20
+  stories_in_progress: 0
+  stories_not_started: 15
+  velocity_history:
+    - sprint: 1
+      completed_points: 17
+    - sprint: 2
+      completed_points: 20
+    - sprint: 3
+      completed_points: 10
+    - sprint: 4
+      completed_points: 14
+  rolling_average_velocity: 15.25
+
+team:
+  size: 1
+  sprint_length_weeks: 1
+  capacity_per_sprint: 22
