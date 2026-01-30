@@ -212,8 +212,8 @@ sprints:
     end_date: "2026-03-05"
     capacity_points: 22
     committed_points: 20
-    completed_points: 3
-    status: "in_progress"
+    completed_points: 8
+    status: "complete"
     stories:
       - id: "STORY-029"
         title: "Display Research Notes List"
@@ -248,14 +248,15 @@ sprints:
         title: "Polish and Testing"
         epic: "Infrastructure"
         points: 5
-        status: "not_started"
+        status: "done"
+        notes: "Removed unused NewProjectView, cleaned up code, verified build"
 
 metrics:
   total_stories: 35
   total_points: 108
-  stories_complete: 23
+  stories_complete: 24
   stories_in_progress: 0
-  stories_not_started: 12
+  stories_not_started: 11
   velocity_history:
     - sprint: 1
       completed_points: 22
@@ -265,7 +266,9 @@ metrics:
       completed_points: 10
     - sprint: 4
       completed_points: 14
-  rolling_average_velocity: 17
+    - sprint: 5
+      completed_points: 8
+  rolling_average_velocity: 15.2
 
 team:
   size: 1
