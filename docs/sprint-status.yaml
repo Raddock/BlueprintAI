@@ -16,7 +16,7 @@ sprints:
     end_date: "2026-02-05"
     capacity_points: 22
     committed_points: 22
-    completed_points: 17
+    completed_points: 22
     status: "complete"
     stories:
       - id: "STORY-032"
@@ -38,12 +38,14 @@ sprints:
         title: "Simplify Settings View"
         epic: "EPIC-001"
         points: 3
-        status: "not_started"
+        status: "done"
+        notes: "Removed Claude Code and Defaults tabs, keeping General and Appearance only"
       - id: "STORY-004"
         title: "Simplify Onboarding"
         epic: "EPIC-001"
         points: 2
-        status: "not_started"
+        status: "done"
+        notes: "Simplified from 3 steps to 2, removed Claude Code detection step"
       - id: "STORY-005"
         title: "Implement BMADFileReader Service"
         epic: "EPIC-002"
@@ -67,7 +69,7 @@ sprints:
     end_date: "2026-02-12"
     capacity_points: 22
     committed_points: 22
-    completed_points: 20
+    completed_points: 22
     status: "complete"
     stories:
       - id: "STORY-007"
@@ -84,7 +86,8 @@ sprints:
         title: "Remember Last Opened Project"
         epic: "EPIC-002"
         points: 2
-        status: "not_started"
+        status: "done"
+        notes: "Implemented via SecurityScopedBookmark.swift and ContentView.restoreLastProject()"
       - id: "STORY-010"
         title: "Display Phase Tracker"
         epic: "EPIC-003"
@@ -250,19 +253,19 @@ sprints:
 metrics:
   total_stories: 35
   total_points: 108
-  stories_complete: 20
+  stories_complete: 23
   stories_in_progress: 0
-  stories_not_started: 15
+  stories_not_started: 12
   velocity_history:
     - sprint: 1
-      completed_points: 17
+      completed_points: 22
     - sprint: 2
-      completed_points: 20
+      completed_points: 22
     - sprint: 3
       completed_points: 10
     - sprint: 4
       completed_points: 14
-  rolling_average_velocity: 15.25
+  rolling_average_velocity: 17
 
 team:
   size: 1

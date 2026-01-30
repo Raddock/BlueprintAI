@@ -16,7 +16,7 @@ struct OnboardingView: View {
     /// Callback for when onboarding completes with an action
     var onComplete: ((OnboardingAction) -> Void)?
 
-    let steps = ["Welcome", "Claude Code", "Ready"]
+    let steps = ["Welcome", "Ready"]
 
     var body: some View {
         VStack(spacing: Theme.spacing2XL) {
@@ -27,8 +27,7 @@ struct OnboardingView: View {
             Group {
                 switch currentStep {
                 case 0: WelcomeStepView()
-                case 1: ClaudeCodeStepView()
-                case 2: ReadyStepView()
+                case 1: ReadyStepView()
                 default: EmptyView()
                 }
             }
@@ -112,7 +111,7 @@ struct WelcomeStepView: View {
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
 
-            Text("Visual dashboard for BMAD projects.\nView features, track sprints, and monitor\nyour Claude Code development progress.")
+            Text("A read-only viewer for BMAD projects.\nView features, track sprints, and monitor\nyour development progress.")
                 .font(.system(size: 14))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.textSecondary)
@@ -141,111 +140,6 @@ struct WelcomeStepView: View {
             Text(text)
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textPrimary)
-        }
-    }
-}
-
-// MARK: - Claude Code Step
-
-struct ClaudeCodeStepView: View {
-    @State private var status: ClaudeCodeStatus = .notFound
-    @State private var isDetecting: Bool = true
-
-    private let service = ClaudeCodeService.shared
-
-    var body: some View {
-        VStack(spacing: Theme.spacingLG) {
-            Image(systemName: "terminal.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(status.isInstalled ? Theme.success : Theme.warning)
-
-            Text("Claude Code Integration")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Theme.textPrimary)
-
-            Text("Blueprint AI can launch your projects\ndirectly in Claude Code.")
-                .font(.system(size: 13))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Theme.textSecondary)
-
-            Spacer()
-
-            // Detection Result
-            VStack(spacing: Theme.spacingMD) {
-                if isDetecting {
-                    HStack(spacing: Theme.spacingSM) {
-                        ProgressView()
-                            .scaleEffect(0.8)
-                        Text("Detecting Claude Code...")
-                            .font(.system(size: 14))
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                } else if status.isInstalled {
-                    VStack(spacing: Theme.spacingSM) {
-                        HStack(spacing: Theme.spacingSM) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Theme.success)
-                            Text("Claude Code Found")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(Theme.textPrimary)
-                        }
-
-                        Text(status.displayText)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    .padding(Theme.spacingMD)
-                    .background(Theme.successLight)
-                    .cornerRadius(Theme.radiusMD)
-                } else {
-                    VStack(spacing: Theme.spacingMD) {
-                        HStack(spacing: Theme.spacingSM) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(Theme.warning)
-                            Text("Claude Code Not Found")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(Theme.textPrimary)
-                        }
-
-                        Text("You can still use Blueprint AI to plan projects.\nInstall Claude Code later to enable direct launching.")
-                            .font(.system(size: 12))
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(Theme.textSecondary)
-
-                        Button("Install Claude Code") {
-                            service.openInstallationPage()
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .padding(Theme.spacingMD)
-                    .background(Theme.warningLight)
-                    .cornerRadius(Theme.radiusMD)
-                }
-            }
-            .frame(maxWidth: 350)
-
-            Spacer()
-
-            Button("Re-detect") {
-                detectClaudeCode()
-            }
-            .buttonStyle(.bordered)
-            .disabled(isDetecting)
-        }
-        .padding(.top, Theme.spacingLG)
-        .onAppear {
-            detectClaudeCode()
-        }
-    }
-
-    private func detectClaudeCode() {
-        isDetecting = true
-        DispatchQueue.global(qos: .userInitiated).async {
-            let result = service.detect()
-            DispatchQueue.main.async {
-                status = result
-                isDetecting = false
-            }
         }
     }
 }
