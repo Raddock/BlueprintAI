@@ -2,6 +2,8 @@
 
 A native macOS application for viewing BMAD (Business Method for AI-Driven Development) project status. Blueprint AI provides a visual dashboard for projects being developed with Claude Code using the BMAD methodology.
 
+> **Codex auto-review:** After completing a feature or meaningful chunk of work, run a Codex review of the actual changes (`/codex:review`, or `/codex:adversarial-review` for performance-sensitive paths like capture, disk I/O, or Metal/GPU). Codex's findings must be critically evaluated, not rubber-stamped. Full procedure lives in the home-folder `~/.claude/CLAUDE.md`.
+
 ## Overview
 
 Blueprint AI is a **read-only viewer** that reads BMAD project files and displays them visually. It does NOT modify any project files - all changes are made through Claude Code using BMAD workflows (`/product-brief`, `/prd`, `/architecture`, `/sprint-planning`, `/dev-story`, etc.).
